@@ -9,7 +9,7 @@ from pathlib import Path
 from helpers import customer, staff, use
 
 from redress.cli import plain
-from redress.model import before_step, decide, first_line
+from redress.model import GREETING, before_step, decide, first_line
 from redress.tools import read_step
 
 FILE = Path(__file__).parent.parent / "site/test/shared.json"
@@ -37,6 +37,7 @@ CHANCES = [(0.6, 0.1), (0.1, 0.6), (0.3, 0.2), (0.4, 0.05), (0.0, 0.0), (0.5, 0.
 def make() -> str:
     talks = [(TALK[:1], []), (TALK[:3], DONE[:1]), (TALK, DONE)]
     examples = {
+        "greeting": GREETING,
         "prompts": [
             {
                 "turns": [{"who": turn.who, "steps": [plain(step) for step in turn.steps]} for turn in turns],

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from redress.chats import Chat, Turn, load
 from redress.exam import Answer, choices, examine, grade, moments, score
-from redress.model import END, before_step, encode
+from redress.model import END, GREETING, before_step, encode
 from redress.tools import Step
 
 # Qwen's models think aloud unless their answer starts with an empty thought.
@@ -125,7 +125,7 @@ def talk(options) -> None:
     talks = {}
     with open_packed(options) as packed:
         for name, customer in json.loads(options.customers.read_text()).items():
-            turns: list[Turn] = []
+            turns = [Turn("staff", [Step(text=GREETING)])]
             for line in customer["lines"]:
                 turns.append(Turn("customer", [Step(text=line)]))
                 turns.append(Turn("staff", packed.answer(Chat(0, customer["case"], []), turns)))
@@ -187,7 +187,7 @@ def card(template: str, results: Path) -> str:
     rows = {
         "Right tool with the right details": [it["exam"]["exact"] for it in who.values()],
         "Right tool": [it["exam"]["tool"] for it in who.values()],
-        "Knows when a tool is due": [it["exam"]["timing"] for it in who.values()],
+        "Knows whether to talk, wait or use a tool": [it["exam"]["timing"] for it in who.values()],
         "Finds the right reply among 20": [exam_of("before-pick")["reply"], None, None, exam_of("trained-pick")["reply"]],
     }
     table = "\n".join(f"| {name} | {' | '.join(map(cell, scores))} |" for name, scores in rows.items())

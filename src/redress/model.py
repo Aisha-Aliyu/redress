@@ -8,6 +8,8 @@ ROLES = {"customer": "user", "staff": "assistant"}
 
 # All that the trained model gets to know. The rest it has learned.
 SYSTEM = "You work at the support desk of Redress, a clothes shop."
+# In most of the real chats, the staff say hello first. The website does the same.
+GREETING = "Hello, how can I help you today?"
 
 
 def opening(system: str) -> str:
