@@ -1,0 +1,45 @@
+name: Try
+
+# Which of GitHub's free computers learns faster?
+on:
+  push:
+    branches: ["train**"]
+    paths: [".github/workflows/try.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  speed:
+    name: Speed on ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - name: Lock and install
+        run: |
+          uv lock 2>&1 | tee lock.txt || { echo "::error title=lock::$(tail -c 1500 lock.txt | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          time uv sync --no-default-groups --group train
+          uv run --no-sync python - <<'PY'
+          import re
+          text = open("uv.lock").read()
+          for part in text.split("[[package]]"):
+              if re.search(r'^name = "torch"$', part, re.M):
+                  part = part.strip()
+                  for k in range(0, len(part), 3500):
+                      print(f"::notice title=lock {k // 3500}::" + part[k : k + 3500].replace("%", "%25").replace("\n", "%0A"))
+          PY
+      - name: Train for a moment
+        run: |
+          for kind in short long; do
+            [ $kind = long ] && sed -i 's/return re.search.*/return False/' src/redress/train.py
+            uv run --no-sync redress learn 1 0 --limit 50 --out copy 2>&1 | tee log.txt
+            echo "::notice title=speed $kind ${{ matrix.machine }}::$(lscpu | grep 'Model name' | tr -s ' ') $(nproc) cores $(grep -o -w -E '[a-z0-9_]*bf16' /proc/cpuinfo | sort -u | tr '\n' ' ') $(tail -1 log.txt)"
+          done
