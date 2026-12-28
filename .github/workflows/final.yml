@@ -50,10 +50,13 @@ jobs:
 
   keep:
     name: Keep the results
-    needs: exam
+    needs: [final, exam]
     uses: ./.github/workflows/keep.yml
     permissions:
+      actions: read
       contents: write # for the branch with the results
+    with:
+      run: ${{ needs.final.outputs.run }}
 
   release:
     name: Release

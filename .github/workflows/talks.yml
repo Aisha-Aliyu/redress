@@ -50,4 +50,5 @@ jobs:
     needs: talk
     uses: ./.github/workflows/keep.yml
     permissions:
+      actions: read
       contents: write # for the branch with the results

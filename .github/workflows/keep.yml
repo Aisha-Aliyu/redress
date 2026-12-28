@@ -3,6 +3,11 @@ name: Keep the results
 # A job of its own, because it's the only one that may write to the repository.
 on:
   workflow_call:
+    inputs:
+      run:
+        description: The run that has trained the model, if its rounds belong to these results
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -12,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -19,6 +25,14 @@ jobs:
           pattern: result-*
           path: found
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.run
+        with:
+          pattern: result-round-*
+          path: found
+          merge-multiple: true
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
       - name: Add the results
         env:
           FOLDER: ${{ github.workflow }}-${{ github.run_number }}
