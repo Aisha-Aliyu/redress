@@ -3,7 +3,8 @@
   "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
   "rounds": 4,
   "parts": 10,
-  "rate": 0.0003,
+  "rate": 0.002,
   "batch": 3000,
-  "renamed": 0.7
+  "renamed": 0.7,
+  "rank": 32
 }
