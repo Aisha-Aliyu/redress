@@ -11,6 +11,7 @@ import json
 import os
 import random
 import re
+import time
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -60,13 +61,25 @@ def fetch(name: str) -> bytes:
     path = FOLDER / name
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        with urllib.request.urlopen(SOURCE + name, timeout=120) as answer:
-            path.write_bytes(answer.read())
+        path.write_bytes(download(SOURCE + name))
     content = path.read_bytes()
     if hashlib.sha256(content).hexdigest() != FILES[name]:
         path.unlink()
         raise ValueError(f"{name} isn't the file that this project was made with. Please try again.")
     return content
+
+
+def download(address: str) -> bytes:
+    """When twenty computers ask at once, the server turns some of them away. Those wait and ask again."""
+    for pause in (5, 15, 45):
+        try:
+            with urllib.request.urlopen(address, timeout=120) as answer:
+                return answer.read()
+        except OSError as error:
+            print(f"{address}: {error}. Next try in {pause} seconds.", flush=True)
+            time.sleep(pause)
+    with urllib.request.urlopen(address, timeout=120) as answer:
+        return answer.read()
 
 
 def load(split: str, renamed: float = 0.0, seed: int = 0) -> list[Chat]:

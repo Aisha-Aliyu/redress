@@ -13,12 +13,13 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from redress.chats import Chat, Turn
+from redress.chats import Chat, Turn, download
 from redress.exam import Moment
 from redress.model import END, SYSTEM, before_step, decide, first_line
 from redress.tools import MARK, Step, read_step
 
 LLAMA = "b13550"
+LLAMA_COMMIT = "60623daf329e0ff7e0071527b31086a345944f6c"
 LLAMA_SHA256 = "b88a1c050a9042481531dbbe1f466814eb867b001f6521d393cc671c919fbb2d"
 CODE = "https://github.com/ggml-org/llama.cpp"
 TOOLS = Path("tools")
@@ -33,7 +34,7 @@ def programs() -> Path:
     if not folder.exists():
         TOOLS.mkdir(exist_ok=True)
         packed = TOOLS / "llama.tar.gz"
-        urllib.request.urlretrieve(f"{CODE}/releases/download/{LLAMA}/llama-{LLAMA}-bin-ubuntu-x64.tar.gz", packed)
+        packed.write_bytes(download(f"{CODE}/releases/download/{LLAMA}/llama-{LLAMA}-bin-ubuntu-x64.tar.gz"))
         if hashlib.sha256(packed.read_bytes()).hexdigest() != LLAMA_SHA256:
             raise ValueError("The programs of llama.cpp aren't the ones that this project was made with.")
         with tarfile.open(packed) as archive:
@@ -47,6 +48,9 @@ def shrink(model: Path, out: Path, kinds: list[str]) -> dict[str, Path]:
     if not code.exists():
         TOOLS.mkdir(exist_ok=True)
         subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", LLAMA, CODE, str(code)], check=True)
+        head = subprocess.run(["git", "-C", str(code), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout
+        if head.strip() != LLAMA_COMMIT:
+            raise ValueError("The code of llama.cpp isn't the one that this project was made with.")
     out.mkdir(parents=True, exist_ok=True)
     full = out / "f16.gguf"
     subprocess.run(

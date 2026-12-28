@@ -1,9 +1,12 @@
+import io
 import random
 import re
+import time
+import urllib.request
 
 import pytest
 
-from redress.chats import FIRST_NAMES, LAST_NAMES, clean, handbook, leave_gaps, load, page_for, rename
+from redress.chats import FIRST_NAMES, LAST_NAMES, clean, download, handbook, leave_gaps, load, page_for, rename
 from redress.tools import TOOLS
 
 PERSON = {"customer_name": "Norman Bouchard", "username": "nbouchard534", "email": "normanb12@email.com"}
@@ -16,6 +19,21 @@ def parts():
 
 def everything(chats) -> str:
     return "\n".join(str(turn) for chat in chats for turn in chat.turns)
+
+
+def test_a_busy_server_gets_asked_again(monkeypatch):
+    pauses, answers = [], [OSError("busy"), OSError("busy"), io.BytesIO(b"chats")]
+
+    def urlopen(address, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, OSError):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(time, "sleep", pauses.append)
+    assert download("https://example.com") == b"chats"
+    assert pauses == [5, 15]
 
 
 def test_no_chat_is_in_two_parts(parts):
