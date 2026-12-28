@@ -1,0 +1,990 @@
+{
+ "who": "Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf",
+ "prompt": true,
+ "part": "test",
+ "new_names": false,
+ "minutes": 361.7,
+ "chats": 200,
+ "exam": {
+  "exact": {
+   "right": 0.7315541601255887,
+   "low": 0.6859756097560976,
+   "high": 0.7765625,
+   "number": 637
+  },
+  "tool": {
+   "right": 0.8116169544740973,
+   "low": 0.7719298245614035,
+   "high": 0.8475409836065574,
+   "number": 637
+  },
+  "timing": {
+   "right": 0.633140756302521,
+   "low": 0.6138374899436846,
+   "high": 0.652858958068615,
+   "number": 3808
+  },
+  "noticed": 0.7488226059654631,
+  "needless": 0.1923683380637023,
+  "plans": {
+   "tool": {
+    "tool": 477,
+    "say": 83,
+    "wait": 77
+   },
+   "say": {
+    "tool": 484,
+    "say": 1122,
+    "wait": 197
+   },
+   "wait": {
+    "tool": 126,
+    "say": 430,
+    "wait": 812
+   }
+  },
+  "by_tool": {
+   "pull-up-account": [
+    134,
+    150
+   ],
+   "verify-identity": [
+    52,
+    84
+   ],
+   "validate-purchase": [
+    34,
+    48
+   ],
+   "enter-details": [
+    31,
+    43
+   ],
+   "record-reason": [
+    24,
+    38
+   ],
+   "ask-the-oracle": [
+    25,
+    34
+   ],
+   "select-faq": [
+    13,
+    33
+   ],
+   "membership": [
+    23,
+    26
+   ],
+   "notify-team": [
+    18,
+    24
+   ],
+   "update-order": [
+    8,
+    23
+   ],
+   "update-account": [
+    12,
+    18
+   ],
+   "offer-refund": [
+    13,
+    18
+   ],
+   "shipping-status": [
+    15,
+    17
+   ],
+   "log-out-in": [
+    10,
+    14
+   ],
+   "instructions": [
+    10,
+    12
+   ],
+   "promo-code": [
+    9,
+    11
+   ],
+   "send-link": [
+    9,
+    10
+   ],
+   "try-again": [
+    8,
+    10
+   ],
+   "make-purchase": [
+    6,
+    10
+   ],
+   "make-password": [
+    6,
+    8
+   ],
+   "subscription-status": [
+    6,
+    6
+   ]
+  },
+  "mistakes": [
+   [
+    2334,
+    "> update-order: by mail",
+    "> update-order: in store"
+   ],
+   [
+    8092,
+    "> pull-up-account: norman bouchard",
+    "> pull-up-account: normanb8"
+   ],
+   [
+    8092,
+    "> update-order: by mail",
+    "> update-order: change method"
+   ],
+   [
+    9156,
+    "> pull-up-account: sanya afzal",
+    "> record-reason: shirt material"
+   ],
+   [
+    4160,
+    "> select-faq: membership_1",
+    "> membership: guest"
+   ],
+   [
+    4160,
+    "> select-faq: membership_3",
+    "> select-faq: membership_2"
+   ],
+   [
+    3685,
+    "> select-faq: membership_1",
+    "> membership: bronze"
+   ],
+   [
+    585,
+    "> ask-the-oracle",
+    "> record-reason: 3 days"
+   ],
+   [
+    1622,
+    "> shipping-status: order received",
+    "> membership: guest"
+   ],
+   [
+    1622,
+    "> update-order: tomorrow",
+    "> update-order: change date"
+   ],
+   [
+    8856,
+    "> select-faq: membership_3",
+    "> membership: bronze"
+   ],
+   [
+    2472,
+    "> pull-up-account: alessandro phoenix",
+    "> verify-identity: alessandro phoenix; orajoxci8v; 9349018756"
+   ],
+   [
+    2472,
+    "> enter-details: 99",
+    "> update-account: renew subscription"
+   ],
+   [
+    2691,
+    "> select-faq: jacket_how_4",
+    "> pull-up-account: crystal minh"
+   ],
+   [
+    2691,
+    "> notify-team: hidden zipper for calvin_klein jacket",
+    "> notify-team: manager"
+   ],
+   [
+    2691,
+    "> notify-team: call client",
+    "> enter-details: 1234567890"
+   ],
+   [
+    2691,
+    "> notify-team: 560-856-5455",
+    "> enter-details: 560-856-5455"
+   ],
+   [
+    399,
+    "> log-out-in",
+    "> instructions"
+   ],
+   [
+    513,
+    "> verify-identity: joyce; wu; 1567609244",
+    "> pull-up-account: joycew00"
+   ],
+   [
+    513,
+    "> enter-details: did the customer make an error",
+    "> pull-up-account: joycew00"
+   ],
+   [
+    513,
+    "> ask-the-oracle",
+    "> validate-purchase: joycew00; joycew00@gmail.com; 1567609244"
+   ],
+   [
+    513,
+    "> offer-refund: 20%",
+    "> promo-code"
+   ],
+   [
+    5353,
+    "> select-faq: timing_4",
+    "> ask-the-oracle"
+   ],
+   [
+    6947,
+    "> select-faq: jacket_other_2",
+    "> update-account: extend subscription"
+   ],
+   [
+    4168,
+    "> select-faq: shirt_other_2",
+    "> select-faq: shirt_how_2"
+   ],
+   [
+    3842,
+    "> verify-identity: joseph banter; 6daikxra4j; 5199439814",
+    "> validate-purchase: joseph banter; 6dai kxra4j; 5199439814"
+   ],
+   [
+    2627,
+    "> select-faq: pricing_3",
+    "> shipping-status: order received"
+   ],
+   [
+    3192,
+    "> pull-up-account: albert sanders",
+    "> pull-up-account: al sanders"
+   ],
+   [
+    6131,
+    "> enter-details: 99",
+    "> enter-details: troubleshoot"
+   ],
+   [
+    1448,
+    "> verify-identity: albert sanders; owmvpzdupw; 8460630705",
+    "> validate-purchase: albert sanders; owmvpszdupw; 8460630705"
+   ],
+   [
+    4539,
+    "> notify-team: purchasing department",
+    "> update-order: change item"
+   ],
+   [
+    4539,
+    "> make-purchase: guess shirt",
+    "> update-order: change item"
+   ],
+   [
+    6643,
+    "> pull-up-account: david williams",
+    "> record-reason: calvin klein shirt"
+   ],
+   [
+    1526,
+    "> pull-up-account: albert sanders",
+    "> verify-identity: albert sanders; asanders721; 5850799204"
+   ],
+   [
+    9366,
+    "> update-order: by mail",
+    "> update-order: change method"
+   ],
+   [
+    1352,
+    "> notify-team: purchasing department",
+    "> membership: gold"
+   ],
+   [
+    4660,
+    "> validate-purchase: chloe zhang; 1hjrj6zwpk; 9867076123",
+    "> verify-identity: chloe zhang; 1hjrj6zwpk; 9867076123"
+   ],
+   [
+    4660,
+    "> validate-purchase: n/a; n/a; 9867076123",
+    "> verify-identity: chloe zhang; 1hjrj6zwpk; 9867076123"
+   ],
+   [
+    4660,
+    "> membership: gold",
+    "> enter-details: chloe zhang"
+   ],
+   [
+    4660,
+    "> update-order: in store",
+    "> update-order: change item"
+   ],
+   [
+    701,
+    "> verify-identity: albert sanders; albert sanders; n/a",
+    "> verify-identity: albert sanders; 45099; rodriguezdomingo175@email.com"
+   ],
+   [
+    701,
+    "> verify-identity: albert sanders! \u2718; account id; order id",
+    "> verify-identity: albert sanders; 11340; n/a"
+   ],
+   [
+    1621,
+    "> enter-details: troubleshoot",
+    "> enter-details"
+   ],
+   [
+    8848,
+    "> select-faq: shirt_how_4",
+    "> instructions"
+   ],
+   [
+    7772,
+    "> ask-the-oracle",
+    "> validate-purchase: alessandro phoenix; alessandrophoenix@gmail.com; 1345018412"
+   ],
+   [
+    8777,
+    "> select-faq: membership_2",
+    "> pull-up-account: your account id"
+   ],
+   [
+    1135,
+    "> update-order: 4909 lincoln ave san lima, mi 59249",
+    "> enter-details: 4909 lincoln ave san lima, mi 59249"
+   ],
+   [
+    1135,
+    "> make-purchase: michael kors boots",
+    "> make-purchase: michael kors boots; calvin klein jacket; calvin klein boots"
+   ],
+   [
+    5509,
+    "> verify-identity: albert sanders; a6rmmv8ahxy9j; 6346584849",
+    "> pull-up-account: a6rmmv8ahxy9j"
+   ],
+   [
+    9181,
+    "> log-out-in",
+    "> try-again"
+   ],
+   [
+    9181,
+    "> try-again",
+    "> instructions"
+   ],
+   [
+    4417,
+    "> pull-up-account: sanya afzal",
+    "> update-order: waive fee"
+   ],
+   [
+    8603,
+    "> verify-identity: sanya afzal; 92511; (564) 603-8773",
+    "> verify-identity: sanya afzal; sanyaafzal; 92511"
+   ],
+   [
+    2044,
+    "> update-account: (672) 285-6976",
+    "> record-reason: (672) 285-6976"
+   ],
+   [
+    7066,
+    "> update-account: extend subscription",
+    "> membership: gold"
+   ],
+   [
+    1466,
+    "> verify-identity: david williams; wlqjbd1poh; 6045367725",
+    "> pull-up-account: david williams"
+   ],
+   [
+    1466,
+    "> record-reason: 8990 lexington ave",
+    "> enter-details: 8990 lexington ave la fayette, tx 30787"
+   ],
+   [
+    1466,
+    "> verify-identity: david williams; davidw45; 6045367725",
+    "> validate-purchase: davidw45; davidw45@email.com; 6045367725"
+   ],
+   [
+    1466,
+    "> verify-identity: david williams; wlqjbd1poh; 6045367725",
+    "> validate-purchase: davidw45; davidw45@email.com; 6045367725"
+   ],
+   [
+    1466,
+    "> update-account: 5572 park blvd",
+    "> pull-up-account: wlqjbd1poh"
+   ],
+   [
+    7696,
+    "> pull-up-account: david williams",
+    "> pull-up-account: dave williams"
+   ],
+   [
+    1529,
+    "> enter-details: 3764775976",
+    "> offer-refund: 84"
+   ],
+   [
+    3572,
+    "> record-reason: yesterday",
+    "> pull-up-account: rodriguez domingo"
+   ],
+   [
+    7536,
+    "> update-order: 4012 brushwick dr raleigh, tx 740",
+    "> enter-details: 4012 brushwick dr raleigh, tx 740"
+   ],
+   [
+    126,
+    "> verify-identity: joyce wu; n/a; n/a",
+    "> update-account: joanne wu"
+   ],
+   [
+    126,
+    "> update-order: next week",
+    "> pull-up-account: joyce wu"
+   ],
+   [
+    6344,
+    "> ask-the-oracle",
+    "> validate-purchase: jt7b0qcukf; chloezhang@email.com; 3679654060"
+   ],
+   [
+    433,
+    "> verify-identity: chloe zhang; chloez73; n/a",
+    "> validate-purchase: chloe zhang; chloez73; n/a"
+   ],
+   [
+    433,
+    "> instructions",
+    "> try-again"
+   ],
+   [
+    433,
+    "> log-out-in",
+    "> try-again"
+   ],
+   [
+    6636,
+    "> pull-up-account: alessandro phoenix",
+    "> membership: gold"
+   ],
+   [
+    6636,
+    "> enter-details: 55",
+    "> update-account: renew subscription"
+   ],
+   [
+    6792,
+    "> update-order: change price",
+    "> offer-refund: 15.00"
+   ],
+   [
+    1064,
+    "> verify-identity: joyce wu; n/a; 3612601236",
+    "> pull-up-account: joyce wu"
+   ],
+   [
+    1064,
+    "> pull-up-account: joyce wu",
+    "> validate-purchase: n/a; n/a; 3612601236"
+   ],
+   [
+    1064,
+    "> validate-purchase: joyce wu; jwu46938@email.com; 3612601236",
+    "> validate-purchase: joyce wu; joycewu@email.com; 3612601236"
+   ],
+   [
+    1064,
+    "> validate-purchase: 3612601236; jwu46938; jwu46938@email.com",
+    "> validate-purchase: jwu46938; jwu46938@email.co; 3612601236"
+   ],
+   [
+    1064,
+    "> validate-purchase: jwu46938; jwu46938@email.com; 3612601236",
+    "> update-order: cancel shipment"
+   ],
+   [
+    1064,
+    "> offer-refund",
+    "> record-reason: credit card"
+   ],
+   [
+    1064,
+    "> record-reason",
+    "> record-reason: credit card"
+   ],
+   [
+    1064,
+    "> enter-details: abcde12345",
+    "> record-reason: credit card"
+   ],
+   [
+    1064,
+    "> offer-refund: 64.00",
+    "> offer-refund: 64"
+   ],
+   [
+    1064,
+    "> instructions",
+    "> update-order: cancel shipment"
+   ],
+   [
+    1403,
+    "> verify-identity: chloe zhang; r9cz5751la; 4219970225",
+    "> validate-purchase: chloe zhang; chloe.zhang@email.com; 4219970225"
+   ],
+   [
+    1403,
+    "> ask-the-oracle",
+    "> validate-purchase: cz18022; cz180252@email.com; 4219970225"
+   ],
+   [
+    4471,
+    "> verify-identity: sanya afzal; nrv6qybzbc; 9779562426",
+    "> verify-identity: sanya afzal; nrv6qybzb; 9779562426"
+   ],
+   [
+    4471,
+    "> enter-details: 55",
+    "> enter-details: troubleshoot"
+   ],
+   [
+    5228,
+    "> pull-up-account: joyce wu",
+    "> select-faq: shirt_other_2"
+   ],
+   [
+    5228,
+    "> record-reason: tommy hilfiger shirt",
+    "> select-faq: shirt_other_2"
+   ],
+   [
+    5228,
+    "> make-purchase: tommy hilfiger shirt",
+    "> update-order: change item"
+   ],
+   [
+    404,
+    "> verify-identity: david williams; 4vbszyjc04; 6655141690",
+    "> verify-identity: david williams; 4vbsszyjc04; 6655141690"
+   ],
+   [
+    404,
+    "> verify-identity: david williams; 4vbszyjc04; 6655141690",
+    "> validate-purchase: 4vbszyjc04; davidwilliams@email.com; 6655141690"
+   ],
+   [
+    404,
+    "> verify-identity: david williams; 4vbszyjc0; 6655141690",
+    "> validate-purchase: 4vbszyjc04; dwilliams@email.com; 6655141690"
+   ],
+   [
+    404,
+    "> ask-the-oracle",
+    "> verify-identity: david williams; 4vbszyjc04; 6655141690"
+   ],
+   [
+    404,
+    "> update-order: 287",
+    "> ask-the-oracle"
+   ],
+   [
+    10460,
+    "> shipping-status: in transit",
+    "> membership: silver"
+   ],
+   [
+    10460,
+    "> make-purchase: calvin klein shirt",
+    "> update-order: change item"
+   ],
+   [
+    3044,
+    "> select-faq: policy_4",
+    "> pull-up-account: jones maria"
+   ],
+   [
+    10298,
+    "> validate-purchase: dwilliams338; dwilliams338@email.com; 6902049025",
+    "> verify-identity: david williams; dwilliams338; dwilliams338@email.com; 6902049025"
+   ],
+   [
+    2968,
+    "> try-again",
+    "> ask-the-oracle"
+   ],
+   [
+    1792,
+    "> enter-details: cminh526",
+    "> send-link"
+   ],
+   [
+    972,
+    "> record-reason: 2030 primrose ave baltimore, ca 60407",
+    "> record-reason: 2030 primrose ave"
+   ],
+   [
+    972,
+    "> verify-identity: 60407; (606) 635-7924; dwilliams705@email.com",
+    "> verify-identity: dwilliams705@email.com; 6066357924; 4589665"
+   ],
+   [
+    3445,
+    "> enter-details: 3099 circle drive",
+    "> record-reason: 3099 circle drive"
+   ],
+   [
+    10394,
+    "> verify-identity: alessandro phoenix; angwrk5pm3; 8967969572",
+    "> validate-purchase: alessandro phoenix; angwrk5pm3; 8967969572"
+   ],
+   [
+    564,
+    "> verify-identity: david williams; mtfdwzmsyw; 0029319311",
+    "> pull-up-account: mtfdwzmsyw"
+   ],
+   [
+    564,
+    "> validate-purchase: mtfdwzmsyw; davidwilliams723@email.com; 0029319311",
+    "> record-reason: ups"
+   ],
+   [
+    564,
+    "> update-order: change order",
+    "> ask-the-oracle"
+   ],
+   [
+    5046,
+    "> ask-the-oracle",
+    "> membership: gold"
+   ],
+   [
+    5046,
+    "> update-order: by mail",
+    "> update-order: in store"
+   ],
+   [
+    5866,
+    "> record-reason: email",
+    "> subscription-status"
+   ],
+   [
+    1229,
+    "> validate-purchase: alessandrophoenix357; alessandrophoenix375@email.com; 1307833917",
+    "> membership: gold"
+   ],
+   [
+    8607,
+    "> select-faq: policy_4",
+    "> select-faq: policy_3"
+   ],
+   [
+    10549,
+    "> record-reason: email",
+    "> subscription-status"
+   ],
+   [
+    9967,
+    "> pull-up-account: sanya afzal",
+    "> pull-up-account: sanya afzai"
+   ],
+   [
+    9268,
+    "> validate-purchase: asanders852; asanders852@email.com; 1846624794",
+    "> validate-purchase: asanders852; asanders852@email.com; 1234567890"
+   ],
+   [
+    9268,
+    "> enter-details: asanders852",
+    "> offer-refund: 50"
+   ],
+   [
+    9268,
+    "> send-link",
+    "> update-order: change method"
+   ],
+   [
+    4897,
+    "> membership: bronze",
+    "> ask-the-oracle"
+   ],
+   [
+    4413,
+    "> record-reason: news",
+    "> pull-up-account: chloe zhang"
+   ],
+   [
+    8330,
+    "> validate-purchase: sa987961; sa987961@email.com; 2126941181",
+    "> verify-identity: sanya afzal; sa987961; 2126941181"
+   ],
+   [
+    8330,
+    "> enter-details: credit card rrqjhtzz8o",
+    "> record-reason: credit card"
+   ],
+   [
+    4188,
+    "> log-out-in",
+    "> try-again"
+   ],
+   [
+    10192,
+    "> notify-team: purchasing department",
+    "> verify-identity: joseph banter; joseph banter; 123456"
+   ],
+   [
+    2377,
+    "> pull-up-account: mdx96vlne8",
+    "> pull-up-account: rodriguez domingo"
+   ],
+   [
+    1110,
+    "> pull-up-account: 3hxjajtvaz",
+    "> pull-up-account: david williams"
+   ],
+   [
+    1110,
+    "> verify-identity: david williams; 3hxjajtvaz; 8887306728",
+    "> verify-identity: david williams; 3hxjajtvaz; 3hxjajtvaz"
+   ],
+   [
+    1110,
+    "> verify-identity: david williams; 3hxjajtvaz; 8887306728",
+    "> validate-purchase: 3hxjajtvaz; dwilliams@email.com; 8887306728"
+   ],
+   [
+    1110,
+    "> validate-purchase: dwilliams218; dwilliams218@email.com; 8887306728",
+    "> validate-purchase: 3hxjajtvaz; dwilliams218@email.com; 8887306728"
+   ],
+   [
+    1110,
+    "> ask-the-oracle",
+    "> shipping-status: order received"
+   ],
+   [
+    8197,
+    "> update-order: by mail",
+    "> update-order: change address"
+   ],
+   [
+    4892,
+    "> verify-identity: dwilliams474; dwilliams474@email.com; 64106",
+    "> verify-identity: david williams; dwilliams474; 64106"
+   ],
+   [
+    4892,
+    "> update-account: 0707 brushwick dr baltimore",
+    "> update-account: 0707 brushwick dr baltimore, wa 64106"
+   ],
+   [
+    5166,
+    "> verify-identity: 34380; (895) 709-7168; n/a",
+    "> verify-identity: rodriguez domingo; 34380; (895) 709-7168"
+   ],
+   [
+    8644,
+    "> select-faq: membership_1",
+    "> verify-identity: norman bouchard; 123456; 789012"
+   ],
+   [
+    8644,
+    "> select-faq: membership_2",
+    "> verify-identity: norman bouchard; 123456; 789012"
+   ],
+   [
+    5361,
+    "> verify-identity: joseph banter; moql82gtyl; 7518682312",
+    "> record-reason: competitor"
+   ],
+   [
+    4864,
+    "> validate-purchase: dwilliams565; dwilliams565@email.com; 5821094041",
+    "> verify-identity: david williams; davidwilliams565; 5821094041"
+   ],
+   [
+    8654,
+    "> record-reason: calvin klein jeans",
+    "> record-reason: competitor"
+   ],
+   [
+    8680,
+    "> select-faq: membership_2",
+    "> membership: gold"
+   ],
+   [
+    8680,
+    "> select-faq: membership_2",
+    "> update-account: add service"
+   ],
+   [
+    133,
+    "> pull-up-account: joyce wu",
+    "> update-account: change method"
+   ],
+   [
+    133,
+    "> verify-identity: alessandro phoenix; vgugvollua; n/a",
+    "> verify-identity: joyce wu; jw123456; 9876543210"
+   ],
+   [
+    133,
+    "> update-account: crystal minh",
+    "> update-account: change method"
+   ],
+   [
+    379,
+    "> verify-identity: rodriguez domingo; account id; 4155078733",
+    "> pull-up-account: rodriquez domingo"
+   ],
+   [
+    7968,
+    "> select-faq: jacket_other_3",
+    "> select-faq: jacket_other_4"
+   ],
+   [
+    3662,
+    "> validate-purchase: cminh026; cminh026@email.com; 3944812166",
+    "> verify-identity: crystal minh; cminh026; 3944812166"
+   ],
+   [
+    3662,
+    "> membership: guest",
+    "> record-reason: competitor"
+   ],
+   [
+    5362,
+    "> select-faq: policy_3",
+    "> log-out-in"
+   ],
+   [
+    5243,
+    "> offer-refund: 60",
+    "> offer-refund: 120"
+   ],
+   [
+    405,
+    "> record-reason",
+    "> record-reason: 255 860 9320"
+   ],
+   [
+    405,
+    "> pull-up-account: crystal minh",
+    "> update-account: 255 860 9230"
+   ],
+   [
+    8703,
+    "> select-faq: pricing_4",
+    "> ask-the-oracle"
+   ],
+   [
+    6805,
+    "> offer-refund: 184",
+    "> offer-refund: 84"
+   ],
+   [
+    10571,
+    "> record-reason: tommy hilfiger jacket",
+    "> record-reason: black tommy hilfiger jacket"
+   ],
+   [
+    8492,
+    "> verify-identity: joyce wu; zatwqpzkkq; 3946709072",
+    "> verify-identity: joyce wu; zatwqpzkkg; 3946709072"
+   ],
+   [
+    8946,
+    "> record-reason: 3772 lexington ave",
+    "> enter-details: 3772 lexington ave brighton, ca 59066"
+   ],
+   [
+    8946,
+    "> verify-identity: sa883155@email.com; 59066; 907-184-9735",
+    "> record-reason: sa883155@email.com"
+   ],
+   [
+    8946,
+    "> update-account: 3772 lexington ave",
+    "> record-reason: 907-184-9735"
+   ],
+   [
+    5033,
+    "> ask-the-oracle",
+    "> verify-identity: albert sanders; 123456; 789012"
+   ],
+   [
+    5033,
+    "> promo-code",
+    "> membership: gold"
+   ],
+   [
+    3332,
+    "> validate-purchase: aphoenix268; aphoenix268@email.com; 8678139719",
+    "> pull-up-account: alessandro phoenix"
+   ],
+   [
+    7423,
+    "> verify-identity: as664540; as664540@email.com; 4508809777",
+    "> validate-purchase: as664540; as664540@email.com; 4508809777"
+   ],
+   [
+    7423,
+    "> update-order: by mail",
+    "> update-order: in store"
+   ],
+   [
+    3293,
+    "> record-reason: subscription refund",
+    "> ask-the-oracle"
+   ],
+   [
+    3293,
+    "> promo-code",
+    "> verify-identity: rodriguez domingo; 1234567890; 9876543210"
+   ],
+   [
+    143,
+    "> make-password",
+    "> log-out-in"
+   ],
+   [
+    3694,
+    "> update-order: tomorrow",
+    "> update-order: overnight delivery"
+   ],
+   [
+    7747,
+    "> record-reason: 10 days",
+    "> record-reason: previous purchase"
+   ],
+   [
+    6601,
+    "> make-password",
+    "> verify-identity: crystal minh; cm374950; 374950"
+   ],
+   [
+    1054,
+    "> verify-identity: joyce wu; 5mgnlajhyh; 1816957848",
+    "> verify-identity: joyce wu; 1816957848"
+   ]
+  ]
+ }
+}
