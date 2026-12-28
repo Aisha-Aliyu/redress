@@ -13,7 +13,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from redress.chats import Chat
+from redress.chats import Chat, Turn
 from redress.exam import Moment
 from redress.model import END, SYSTEM, before_step, decide, first_line
 from redress.tools import MARK, Step, read_step
@@ -23,6 +23,8 @@ LLAMA_SHA256 = "b88a1c050a9042481531dbbe1f466814eb867b001f6521d393cc671c919fbb2d
 CODE = "https://github.com/ggml-org/llama.cpp"
 TOOLS = Path("tools")
 PORT = 8099
+# The real staff rarely do more before they wait for an answer.
+MOST_STEPS = 7
 
 
 def programs() -> Path:
@@ -121,7 +123,7 @@ class Packed:
                 for place in places:
                     moment = moments[place]
                     text = before_step(moment.turns, moment.done, self.system(moment.chat), self.lead)
-                    answers[place] = do(text, id_slot=slot, temperature=0, cache_prompt=True)
+                    answers[place] = do(text, id_slot=slot)
             finally:
                 slots.put(slot)
 
@@ -132,16 +134,34 @@ class Packed:
     def use_tool(self, moments: list[Moment]) -> list[Step]:
         # The tool is due, so the mark at the start of the line is a given.
         def write(text: str, **options) -> Step:
-            answer = self.ask("completion", prompt=text + MARK, n_predict=48, stop=["\n", END], **options)
+            answer = self.ask("completion", prompt=text + MARK, n_predict=48, temperature=0, stop=["\n", END], **options)
             return read_step(MARK + first_line(answer["content"]))
 
         return self.each(write, moments)
 
-    def plan(self, moments: list[Moment]) -> list[str]:
-        def think(text: str, **options) -> str:
-            answer = self.ask("completion", prompt=text, n_predict=1, n_probs=50, **options)
-            top = answer["completion_probabilities"][0]["top_logprobs"]
-            chances = {it["id"]: math.exp(it["logprob"]) for it in top}
-            return decide(chances.get(self.mark, 0), chances.get(self.end, 0))
+    def look(self, text: str, **options) -> tuple[str, str]:
+        """What to do next, and the most likely word to start a reply with."""
+        answer = self.ask("completion", prompt=text, n_predict=1, n_probs=50, temperature=0, **options)
+        top = answer["completion_probabilities"][0]["top_logprobs"]
+        chances = {it["id"]: math.exp(it["logprob"]) for it in top}
+        words = [it["token"] for it in top if it["id"] not in (self.mark, self.end)]
+        return decide(chances.get(self.mark, 0), chances.get(self.end, 0)), words[0]
 
-        return self.each(think, moments)
+    def plan(self, moments: list[Moment]) -> list[str]:
+        return self.each(lambda text, **options: self.look(text, **options)[0], moments)
+
+    def answer(self, chat: Chat, turns: list[Turn]) -> list[Step]:
+        """Takes one step after the other, until it wants to wait for the customer. The website does the same."""
+        done: list[Step] = []
+        while len(done) < MOST_STEPS:
+            text = before_step(turns, done, self.system(chat), self.lead)
+            plan, word = self.look(text)
+            if plan == "wait" and done:
+                break
+            start = MARK if plan == "tool" else word
+            rest = self.ask("completion", prompt=text + start, n_predict=90, temperature=0, stop=["\n", END])["content"]
+            step = read_step(first_line(start + rest))
+            if not str(step).strip(f"{MARK} ") or step in done:
+                break
+            done.append(step)
+        return done

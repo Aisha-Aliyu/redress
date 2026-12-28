@@ -24,8 +24,8 @@ class Fake(Packed):
 
     def ask(self, what, **question):
         with self.lock:
-            self.asked[question["id_slot"]].append(question["prompt"])
-        top = [{"id": token, "logprob": math.log(chance)} for token, chance in self.chances.items()]
+            self.asked[question.get("id_slot")].append(question["prompt"])
+        top = [{"id": token, "token": "Hi", "logprob": math.log(chance)} for token, chance in {WORD: 0.01, **self.chances}.items()]
         return {"content": " offer-refund: 49\nBye", "completion_probabilities": [{"top_logprobs": top}]}
 
 
@@ -55,7 +55,16 @@ def test_a_model_without_training_gets_instructions_and_an_empty_thought(chats):
     server = Fake(system=instructions(chats), lead="<think></think>")
     server.plan(moments(chats)[2:3])
     ((prompt,),) = server.asked.values()
-    assert "> offer-refund: amount in dollars   (send money back)" in prompt
+    assert "> offer-refund: [amount in dollars]\n  Use it to send money back." in prompt
     assert "> pull-up-account: " in prompt
     assert "Product Defect" in prompt
     assert prompt.count("<|im_start|>assistant\n<think></think>") == prompt.count("<|im_start|>assistant")
+
+
+def test_an_answer_ends_when_the_model_repeats_itself(chats):
+    server = Fake({MARK: 0.9})
+    assert server.answer(chats[0], chats[0].turns[:1]) == [Step(tool="offer-refund", details=("49",))]
+
+
+def test_a_customer_always_gets_an_answer(chats):
+    assert Fake({END: 0.9}).answer(chats[0], chats[0].turns[:1]) == [Step(text="Hi offer-refund: 49")]

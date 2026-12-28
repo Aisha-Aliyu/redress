@@ -7,9 +7,10 @@ import time
 from dataclasses import asdict, astuple
 from pathlib import Path
 
-from redress.chats import Chat, load
+from redress.chats import Chat, Turn, load
 from redress.exam import Answer, choices, examine, grade, moments, score
 from redress.model import before_step, encode
+from redress.tools import Step
 
 # Qwen's models think aloud unless their answer starts with an empty thought.
 SILENT = "<think>\n\n</think>\n\n"
@@ -98,20 +99,42 @@ def exam(options) -> None:
 
         answers = examine(Simple(load("train")), chats)
     else:
-        from redress.packed import Packed
-        from redress.prompt import instructions
-
-        file = Path(options.who)
-        if not file.exists():
-            from huggingface_hub import hf_hub_download
-
-            repo, _, name = options.who.rpartition("/")
-            file = Path(hf_hub_download(repo, name))
-        extra = {"system": instructions(load("train"))} if options.prompt else {}
-        with Packed(file, lead=SILENT if options.silent else "", **extra) as packed:
+        with open_packed(options) as packed:
             answers = examine(packed, chats)
     minutes = round((time.time() - begin) / 60, 1)
     write(options.out, f"{options.name}-{options.share}", **about(options), minutes=minutes, answers=[astuple(it) for it in answers])
+
+
+def open_packed(options):
+    from redress.packed import Packed
+    from redress.prompt import instructions
+
+    file = Path(options.who)
+    if not file.exists():
+        from huggingface_hub import hf_hub_download
+
+        repo, _, name = options.who.rpartition("/")
+        file = Path(hf_hub_download(repo, name))
+    extra = {"system": instructions(load("train"))} if options.prompt else {}
+    return Packed(file, lead=SILENT if options.silent else "", **extra)
+
+
+def talk(options) -> None:
+    """Lets the customers of the website talk to a model, and writes down what it does."""
+    talks = {}
+    with open_packed(options) as packed:
+        for name, customer in json.loads(options.customers.read_text()).items():
+            turns: list[Turn] = []
+            for line in customer["lines"]:
+                turns.append(Turn("customer", [Step(text=line)]))
+                turns.append(Turn("staff", packed.answer(Chat(0, customer["case"], []), turns)))
+            talks[name] = [{"who": turn.who, "steps": [plain(step) for step in turn.steps]} for turn in turns]
+    write(options.out, f"{options.name}-talks", **talks)
+
+
+def plain(step: Step) -> dict:
+    """A step as the website knows it."""
+    return {"tool": step.tool, "details": list(step.details)} if step.tool else {"text": step.text}
 
 
 def pick(options) -> None:
@@ -134,6 +157,41 @@ def report(options) -> None:
         minutes = round(sum(share.pop("minutes") for share in shares), 1)
         chats = len({answer.chat for answer in answers})
         write(options.out, name, **shares[0], minutes=minutes, chats=chats, exam=grade(answers))
+
+
+def publish(options) -> None:
+    """Puts the finished model on Hugging Face."""
+    from huggingface_hub import HfApi
+
+    api = HfApi()
+    repo = f"{api.whoami()['name']}/{options.repo}"
+    api.create_repo(repo, exist_ok=True)
+    (options.model / "README.md").write_text(card(options.card.read_text(), options.results))
+    for file in options.packed.glob("q*.gguf"):
+        file.rename(options.model / f"redress-{file.name.replace('_', '-')}")
+    done = api.upload_folder(repo_id=repo, folder_path=options.model, commit_message=options.message)
+    write(options.out, "published", repo=repo, commit=done.oid)
+
+
+def card(template: str, results: Path) -> str:
+    """Fills the numbers into the text for Hugging Face."""
+
+    def exam_of(name: str) -> dict:
+        return json.loads((results / f"{name}.json").read_text())
+
+    def cell(score: dict | None) -> str:
+        return f"{score['right']:.0%} ({score['low']:.0%} to {score['high']:.0%})" if score else ""
+
+    who = {name: exam_of(name) for name in ("before", "classifier", "big", "trained-q8_0")}
+    rows = {
+        "Right tool with the right details": [it["exam"]["exact"] for it in who.values()],
+        "Right tool": [it["exam"]["tool"] for it in who.values()],
+        "Knows when a tool is due": [it["exam"]["timing"] for it in who.values()],
+        "Finds the right reply among 20": [exam_of("before-pick")["reply"], None, None, exam_of("trained-pick")["reply"]],
+    }
+    table = "\n".join(f"| {name} | {' | '.join(map(cell, scores))} |" for name, scores in rows.items())
+    text = template.replace("{table}", table)
+    return text.replace("{chats}", f"{who['trained-q8_0']['chats']:,}").replace("{big_chats}", str(who["big"]["chats"]))
 
 
 def about(options) -> dict:
@@ -183,8 +241,11 @@ def main() -> None:
     command = add(shrink, model="model", out="packed")
     command.add_argument("--kinds", nargs="*", default=["Q8_0", "Q4_K_M"])
     add(report, answers="answers", out="results")
-    for do, out in ((exam, "answers"), (pick, "results")):
-        command = add(do, out=out)
+    command = add(publish, model="model", packed="packed", results="results", card="docs/model-card.md", out="results")
+    command.add_argument("message")
+    command.add_argument("--repo", default="redress")
+    for do, out in ((exam, "answers"), (pick, "results"), (talk, "results")):
+        command = add(do, out=out, customers="site/customers.json")
         command.add_argument("name")
         command.add_argument("who", help='a model, or "simple"')
         command.add_argument("--part", default="dev", choices=["dev", "test"])
