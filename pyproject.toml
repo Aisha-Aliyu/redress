@@ -42,15 +42,6 @@ build-backend = "uv_build"
 # caught and pulled within days.
 exclude-newer = "7 days"
 
-# The version of PyTorch for computers without a graphics card is 20 times smaller.
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
 [tool.ruff]
 line-length = 140
 

@@ -44,6 +44,10 @@ def learn(options) -> None:
     check_borders(tokenizer, load("dev")[:20])
     chats = lessons(recipe, options.round, options.part)[: options.limit]
     model, report = go(model, tokenizer, recipe, options.round, options.part, chats)
+    if options.round == 1 and not Path(recipe.base).exists():
+        from huggingface_hub import model_info
+
+        report["base_version"] = model_info(recipe.base, revision=recipe.revision).sha
     save_model(model, tokenizer, options.out)
     write(options.out, "report", **report)
 
