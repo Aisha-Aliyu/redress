@@ -65,5 +65,7 @@ jobs:
           mv packed/q8_0.gguf redress-q8-0.gguf
           mv packed/q4_k_m.gguf redress-q4-k-m.gguf
           sha256sum redress-*.gguf > sha256.txt
+          # When the exam is given again, the model is still the same.
+          gh release view "model-$VERSION" --repo "$GITHUB_REPOSITORY" && exit
           gh release create "model-$VERSION" redress-*.gguf sha256.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "The model, version $VERSION" --notes "The trained model for llama.cpp, in two sizes. The same files are on Hugging Face."
