@@ -36,7 +36,19 @@ def test_a_typo_in_an_option_is_no_mistake():
     assert not is_same(Step(tool="membership", details=("silver",)), Step(tool="membership", details=("gold",)))
 
 
-def test_the_order_and_the_number_of_details_matter():
+def test_the_order_of_the_details_makes_no_difference_but_their_number_does():
     a = Step(tool="verify-identity", details=("ada obi", "x1", "99"))
-    assert not is_same(a, Step(tool="verify-identity", details=("ada obi", "99", "x1")))
+    assert is_same(a, Step(tool="verify-identity", details=("ada obi", "99", "x1")))
+    assert is_same(a, Step(tool="verify-identity", details=("n/a", "ada obi", "99", "x1")))
     assert not is_same(a, Step(tool="verify-identity", details=("ada obi", "x1")))
+    assert not is_same(a, Step(tool="verify-identity", details=("ada obi", "x1", "98")))
+
+
+def test_a_typo_is_fine_in_a_name_but_not_in_a_number_or_an_option():
+    def order(product: str) -> Step:
+        return Step(tool="make-purchase", details=(product,))
+
+    assert is_same(order("tommy hilfinger shirt"), order("tommy hilfiger shirt"))
+    assert not is_same(order("tommy hilfiger shirt"), order("tommy hilfiger jacket"))
+    assert not is_same(order("aobi12345678"), order("aobi12345679"))
+    assert not is_same(Step(tool="update-order", details=("change date",)), Step(tool="update-order", details=("change time",)))

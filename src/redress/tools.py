@@ -116,9 +116,22 @@ def tidy(detail: str, tool: str = "") -> str:
 
 
 def is_same(a: Step, b: Step) -> bool:
-    """True if both use the same tool with the same details. Spaces and commas in an address don't matter."""
+    """True if both use the same tool with the same details.
 
-    def key(step: Step) -> tuple[str, list[str]]:
-        return step.tool, [re.sub(r"[\s,.()\-]+", "", tidy(detail, step.tool)) for detail in step.details]
+    Commas, brackets and the order don't matter, and neither does a small typo
+    in a name. In an option or a number every letter counts.
+    """
 
-    return key(a) == key(b)
+    def details(step: Step) -> list[str]:
+        plain = (re.sub(r"[\s,.()\-]+", "", tidy(detail, step.tool)) for detail in step.details)
+        return sorted(detail for detail in plain if detail not in ("", "n/a"))
+
+    def is_alike(one: str, other: str) -> bool:
+        if one == other:
+            return True
+        is_strict = any(letter.isdigit() for letter in one + other) or tidy(one, a.tool) in options
+        return not is_strict and difflib.SequenceMatcher(None, one, other).ratio() > 0.9
+
+    options = {re.sub(r"[\s,.()\-]+", "", option) for option in TOOLS.get(a.tool, ("", "", ()))[2]}
+    mine, yours = details(a), details(b)
+    return a.tool == b.tool and len(mine) == len(yours) and all(map(is_alike, mine, yours))
