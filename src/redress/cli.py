@@ -170,7 +170,7 @@ def publish(options) -> None:
     for file in options.packed.glob("q*.gguf"):
         file.rename(options.model / f"redress-{file.name.replace('_', '-')}")
     done = api.upload_folder(repo_id=repo, folder_path=options.model, commit_message=options.message)
-    write(options.out, "published", repo=repo, commit=done.oid)
+    print(f"::notice title=Hugging Face::Published {repo} with commit {done.oid}")
 
 
 def card(template: str, results: Path) -> str:

@@ -54,6 +54,10 @@ class Simple:
         return ["tool" if it else "say" for it in self.when.predict(self.table(moments))]
 
 
+def last(found: list[str]) -> list[str]:
+    return found[-1:] or ["n/a"]
+
+
 def look_up(tool: str, moment: Moment) -> tuple[str, ...]:
     said = [step.text.lower() for turn in moment.turns if turn.who == "customer" for step in turn.steps]
     text = " \n ".join(said)
@@ -64,7 +68,6 @@ def look_up(tool: str, moment: Moment) -> tuple[str, ...]:
     names = re.findall(r"\b([a-z]+ [a-z]+)\b", " \n ".join(line for line in said if len(line.split()) in (2, 3, 4)))
     amount = re.findall(r"\$\s?(\d+(?:\.\d\d)?)", text)
     options = [option for option in TOOLS[tool][2] if option in text]
-    last = lambda found: found[-1:] or ["n/a"]  # noqa: E731
     match tool:
         case "pull-up-account":
             return tuple(names[:1] or last(account))
