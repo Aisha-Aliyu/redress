@@ -167,8 +167,8 @@ def publish(options) -> None:
     repo = f"{api.whoami()['name']}/{options.repo}"
     api.create_repo(repo, exist_ok=True)
     (options.model / "README.md").write_text(card(options.card.read_text(), options.results))
-    for file in options.packed.glob("q*.gguf"):
-        file.rename(options.model / f"redress-{file.name.replace('_', '-')}")
+    for file in options.packed.glob("*.gguf"):
+        file.rename(options.model / file.name)
     done = api.upload_folder(repo_id=repo, folder_path=options.model, commit_message=options.message)
     print(f"::notice title=Hugging Face::Published {repo} with commit {done.oid}")
 
