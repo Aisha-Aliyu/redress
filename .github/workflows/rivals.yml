@@ -1,0 +1,114 @@
+name: Rivals
+
+# The same exam for a classifier, for the small model before the training, and for a
+# much bigger model. Both models get the best instructions that I could write.
+on:
+  push:
+    branches: ["train**"]
+    paths:
+      - .github/workflows/rivals.yml
+      - src/redress/prompt.py
+      - src/redress/prompt.txt
+
+concurrency: rivals
+
+permissions:
+  contents: read
+
+env:
+  # "dev" while the instructions can still change, "test" once at the end.
+  PART: dev
+  BASE: HuggingFaceTB/SmolLM2-135M-Instruct
+  BIG: Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf
+
+jobs:
+  classifier:
+    name: Classifier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups --group simple
+      - run: uv run --no-sync redress exam classifier simple --part "$PART"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answers-classifier
+          path: answers
+
+  before:
+    name: Before the training
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups --group train
+      - run: uv run --no-sync redress shrink --model "$BASE" --kinds
+      - run: uv run --no-sync redress exam before packed/f16.gguf --part "$PART" --prompt --chats 200
+      - run: uv run --no-sync redress exam before-short packed/f16.gguf --part "$PART" --chats 200
+      - run: uv run --no-sync redress pick before "$BASE" --part "$PART" --prompt --number 200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answers-before
+          path: answers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-before
+          path: results
+
+  big:
+    name: Big model ${{ matrix.share }}
+    strategy:
+      matrix:
+        share: [0, 1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups --group hub
+      - run: uv run --no-sync redress exam big "$BIG" --part "$PART" --prompt --silent --chats 24 --share "$SHARE" --shares 6
+        env:
+          SHARE: ${{ matrix.share }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answers-big-${{ matrix.share }}
+          path: answers
+
+  report:
+    name: Report
+    needs: [classifier, before, big]
+    if: "!cancelled()"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: answers-*
+          path: answers
+          merge-multiple: true
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups
+      - run: uv run --no-sync redress report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-rivals
+          path: results
+
+  keep:
+    name: Keep the results
+    needs: report
+    if: "!cancelled()"
+    uses: ./.github/workflows/keep.yml
+    permissions:
+      contents: write # for the branch with the results
