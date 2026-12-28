@@ -2,8 +2,8 @@ import pytest
 from helpers import tiny_tokenizer
 
 from redress.chats import load
+from redress.cli import check_borders
 from redress.model import SYSTEM, before_step, decide, encode, first_line
-from redress.work import check_borders
 
 
 def test_a_model_learns_the_words_of_the_staff_and_nothing_else(chats, tokenizer):

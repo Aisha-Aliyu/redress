@@ -36,8 +36,9 @@ jobs:
       - name: Train for a moment
         run: |
           echo '{ "base": "HuggingFaceTB/SmolLM2-135M-Instruct", "rounds": 4, "parts": 10, "rate": 0.0003, "batch": 3000, "renamed": 0.7 }' > recipe.json
+          about="$(lscpu | grep 'Model name' | tr -s ' '), $(nproc) cores, $(grep -o -w -E '[a-z0-9_]*bf16' /proc/cpuinfo | sort -u | tr '\n' ' ')"
           for kind in short long; do
             [ $kind = long ] && sed -i 's/return re.search.*/return False/' src/redress/train.py
-            uv run --no-sync redress learn 1 0 --limit 100 --out copy 2>&1 | tee log.txt
-            echo "::notice title=speed $kind ${{ matrix.machine }}::$(lscpu | grep 'Model name' | tr -s ' ') $(nproc) cores $(grep -o -w -E '[a-z0-9_]*bf16' /proc/cpuinfo | sort -u | tr '\n' ' ') $(tail -4 log.txt | tr '\n' ' ')"
+            uv run --no-sync redress learn 1 0 --limit 60 --out copy
+            echo "::notice title=speed $kind ${{ matrix.machine }}::$about $(jq -c '[.tokens, .seconds, .tokens / .seconds, .short_floats, .losses[0:20]]' copy/report.json)"
           done
