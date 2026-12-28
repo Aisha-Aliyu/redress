@@ -1,0 +1,82 @@
+name: One round
+
+# Several computers train a copy of the same model on different chats. One more
+# computer averages the copies.
+on:
+  workflow_call:
+    inputs:
+      round:
+        type: number
+        required: true
+      parts:
+        description: A list like [0, 1, 2], with one number for each computer
+        type: string
+        required: true
+      start:
+        description: The round whose model it starts from. The first one starts from the base model.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  learn:
+    name: Computer ${{ matrix.part }}
+    strategy:
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.start
+        with:
+          name: ${{ inputs.start }}
+          path: model
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups --group train
+      - run: uv run --no-sync redress learn "$ROUND" "$PART"
+        env:
+          ROUND: ${{ inputs.round }}
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: copy-${{ inputs.round }}-${{ matrix.part }}
+          path: copy
+          compression-level: 0
+          retention-days: 3
+
+  average:
+    name: Average
+    needs: learn
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: copy-${{ inputs.round }}-*
+          path: parts
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups --group train
+      - run: uv run --no-sync redress average "$ROUND" "$(jq length <<< "$PARTS")"
+        env:
+          ROUND: ${{ inputs.round }}
+          PARTS: ${{ inputs.parts }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: round-${{ inputs.round }}
+          path: model
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-round-${{ inputs.round }}
+          path: results
+          retention-days: 30

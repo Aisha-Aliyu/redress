@@ -7,25 +7,31 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Aisha Aliyu" }]
 requires-python = ">=3.12"
-dependencies = [
-    "peft>=0.22.0",
-    "scikit-learn>=1.10.0",
-    "torch>=2.16.0",
-    "transformers>=5.27.1",
-]
+# Reading the chats and grading the exam needs no package at all. The other jobs
+# have their packages in the groups below.
+dependencies = []
+
+[project.scripts]
+redress = "redress.cli:main"
 
 [project.urls]
 Repository = "https://github.com/Aisha-Aliyu/redress"
 
 [dependency-groups]
+train = [
+    "peft>=0.22.0",
+    "sentencepiece>=0.2.3",  # the script that converts models for llama.cpp wants it
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
+simple = ["scikit-learn>=1.10.0"]
+hub = ["huggingface-hub>=2.7.0"]
 dev = [
+    { include-group = "simple" },
+    { include-group = "train" },
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
-# To shrink a model, to reach the free graphics cards, and to publish.
-pack = ["sentencepiece>=0.2.3"]
-kaggle = ["kaggle>=2.2.4", "six>=1.17.0"]  # kaggle needs six, but forgot to say so
-publish = ["huggingface-hub>=2.7.0"]
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14"]
@@ -35,6 +41,17 @@ build-backend = "uv_build"
 # Never install a release younger than a week. Hijacked packages are usually
 # caught and pulled within days.
 exclude-newer = "7 days"
+# The index of PyTorch doesn't say when a file was added.
+exclude-newer-package = { torch = false }
+
+# The version of PyTorch for computers without a graphics card is 20 times smaller.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 line-length = 140

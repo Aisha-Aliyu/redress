@@ -8,7 +8,7 @@ email address, an amount or a name.
 import re
 
 from redress.chats import Chat
-from redress.exam import Choice, Moment, moments
+from redress.exam import Moment, moments
 from redress.tools import TOOLS, Step
 
 
@@ -52,9 +52,6 @@ class Simple:
 
     def plan(self, moments: list[Moment]) -> list[str]:
         return ["tool" if it else "say" for it in self.when.predict(self.table(moments))]
-
-    def pick(self, choices: list[Choice]) -> None:
-        return None
 
 
 def look_up(tool: str, moment: Moment) -> tuple[str, ...]:

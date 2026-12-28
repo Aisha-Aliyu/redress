@@ -19,10 +19,14 @@ def heading(who: str) -> str:
 
 
 def before_step(turns: list[Turn], done: list[Step], system: str = SYSTEM, lead: str = "") -> str:
-    """The chat up to the moment when the staff take their next step."""
+    """The chat up to the moment when the staff take their next step.
+
+    `lead` comes before everything that the staff write. Only models without
+    training need it.
+    """
     text = opening(system)
     for turn in turns:
-        text += f"{heading(turn.who)}{turn}{END}\n"
+        text += f"{heading(turn.who)}{lead if turn.who == 'staff' else ''}{turn}{END}\n"
     return text + heading("staff") + lead + "".join(f"{step}\n" for step in done)
 
 

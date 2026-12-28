@@ -1,4 +1,4 @@
-"""The exam. All candidates get the same moments from chats that none of them has seen.
+"""The exam. All candidates get the same questions about chats that none of them has seen.
 
 1. A tool is due. Which one, and with which details?
 2. Is it time for a tool at all, or should the staff talk or wait?
@@ -8,11 +8,11 @@
 import random
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Protocol
 
 from redress.chats import Chat, Turn
-from redress.tools import Step, is_same
+from redress.tools import Step, is_same, read_step
 
 REPLIES = 20
 
@@ -47,9 +47,6 @@ class Candidate(Protocol):
     def plan(self, moments: list[Moment]) -> list[str]:
         """What to do next: "tool", "say" or "wait"."""
 
-    def pick(self, choices: list[Choice]) -> list[int] | None:
-        """The places of the replies that fit best. None if the candidate can't read replies."""
-
 
 def moments(chats: Iterable[Chat]) -> list[Moment]:
     found = []
@@ -80,6 +77,31 @@ def choices(everything: list[Moment], number: int, seed: int = 0) -> list[Choice
 
 
 @dataclass
+class Answer:
+    """What a candidate did at one moment."""
+
+    chat: int
+    # What the human did, and what the candidate wanted to do: "tool", "say" or "wait".
+    kind: str
+    plan: str
+    # The tool line of the human and the one of the candidate, if a tool was due.
+    step: str = ""
+    call: str = ""
+
+
+def examine(candidate: Candidate, chats: list[Chat]) -> list[Answer]:
+    """Gives the first two parts of the exam."""
+    everything = moments(chats)
+    due = [moment for moment in everything if moment.kind == "tool"]
+    calls = iter(candidate.use_tool(due))
+    answers = []
+    for moment, plan in zip(everything, candidate.plan(everything), strict=True):
+        lines = (str(moment.step), str(next(calls))) if moment.kind == "tool" else ()
+        answers.append(Answer(moment.chat.id, moment.kind, plan, *lines))
+    return answers
+
+
+@dataclass
 class Score:
     """How often something was right, and the range in which the truth lies in 95 of 100 cases."""
 
@@ -89,11 +111,15 @@ class Score:
     number: int
 
 
-def share(answers: list[bool], of: list[Moment], seed: int = 0) -> Score:
-    """Draws whole chats again and again, because moments of the same chat are alike."""
+def score(answers: list[tuple[int, bool]], seed: int = 0) -> Score:
+    """Grades answers that have the number of their chat with them.
+
+    The range comes from drawing whole chats again and again, because the
+    moments of one chat are alike.
+    """
     groups: dict[int, list[bool]] = {}
-    for answer, moment in zip(answers, of, strict=True):
-        groups.setdefault(moment.chat.id, []).append(answer)
+    for chat, is_right in answers:
+        groups.setdefault(chat, []).append(is_right)
     pairs = [(sum(group), len(group)) for group in groups.values()]
     chance = random.Random(seed)
     means = []
@@ -101,7 +127,7 @@ def share(answers: list[bool], of: list[Moment], seed: int = 0) -> Score:
         drawn = chance.choices(pairs, k=len(pairs))
         means.append(sum(right for right, _ in drawn) / sum(size for _, size in drawn))
     means.sort()
-    return Score(sum(answers) / len(answers), means[25], means[974], len(answers))
+    return Score(sum(right for right, _ in pairs) / len(answers), means[25], means[974], len(answers))
 
 
 @dataclass
@@ -110,44 +136,29 @@ class Report:
     exact: Score
     tool: Score
     timing: Score
-    reply: Score | None
     # How often a tool was due and the candidate noticed, and how often it wanted one for nothing.
     noticed: float
     needless: float
-    by_tool: dict[str, tuple[int, int]] = field(default_factory=dict)
-    mistakes: list[tuple[int, str, str]] = field(default_factory=list)
+    by_tool: dict[str, tuple[int, int]]
+    mistakes: list[tuple[int, str, str]]
 
 
-def examine(candidate: Candidate, chats: list[Chat], number: int | None = None, seed: int = 0) -> Report:
-    """Gives the whole exam, or a sample with `number` questions in each part. Part three always is a sample."""
-    everything = moments(chats)
-    due = [moment for moment in everything if moment.kind == "tool"]
-    picks = choices(everything, number or 1000, seed)
-    if number is not None:
-        chance = random.Random(seed)
-        due = chance.sample(due, min(number, len(due)))
-        everything = chance.sample(everything, min(number, len(everything)))
-
-    calls = candidate.use_tool(due)
-    exact = [is_same(moment.step, call) for moment, call in zip(due, calls, strict=True)]
-    right, asked = Counter(), Counter()
-    for moment, is_right in zip(due, exact, strict=True):
-        asked[moment.step.tool] += 1
-        right[moment.step.tool] += is_right
-
-    plans = [plan == "tool" for plan in candidate.plan(everything)]
-    truth = [moment.kind == "tool" for moment in everything]
-    noticed = [plan for plan, is_due in zip(plans, truth, strict=True) if is_due]
-    needless = [plan for plan, is_due in zip(plans, truth, strict=True) if not is_due]
-
-    picked = candidate.pick(picks)
+def grade(answers: list[Answer]) -> Report:
+    due = [(it, read_step(it.step), read_step(it.call)) for it in answers if it.kind == "tool"]
+    right, asked, mistakes = Counter(), Counter(), []
+    for it, step, call in due:
+        asked[step.tool] += 1
+        if is_same(step, call):
+            right[step.tool] += 1
+        else:
+            mistakes.append((it.chat, it.step, it.call))
+    wanted = [(it.kind == "tool", it.plan == "tool") for it in answers]
     return Report(
-        exact=share(exact, due),
-        tool=share([moment.step.tool == call.tool for moment, call in zip(due, calls, strict=True)], due),
-        timing=share([plan == is_due for plan, is_due in zip(plans, truth, strict=True)], everything),
-        reply=picked and share([it == pick.right for it, pick in zip(picked, picks, strict=True)], [it.moment for it in picks]),
-        noticed=sum(noticed) / max(1, len(noticed)),
-        needless=sum(needless) / max(1, len(needless)),
+        exact=score([(it.chat, is_same(step, call)) for it, step, call in due]),
+        tool=score([(it.chat, step.tool == call.tool) for it, step, call in due]),
+        timing=score([(it.chat, (it.kind == "tool") == (it.plan == "tool")) for it in answers]),
+        noticed=sum(plan for is_due, plan in wanted if is_due) / len(due),
+        needless=sum(plan for is_due, plan in wanted if not is_due) / (len(answers) - len(due)),
         by_tool={tool: (right[tool], number) for tool, number in asked.most_common()},
-        mistakes=[(it.chat.id, str(it.step), str(call)) for it, call, ok in zip(due, calls, exact, strict=True) if not ok][:60],
+        mistakes=mistakes,
     )

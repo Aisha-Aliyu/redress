@@ -1,0 +1,147 @@
+"""Models in the format of llama.cpp. It runs them on ordinary computers, and in the browser."""
+
+import hashlib
+import json
+import math
+import queue
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.request
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from redress.chats import Chat
+from redress.exam import Moment
+from redress.model import END, SYSTEM, before_step, decide, first_line
+from redress.tools import MARK, Step, read_step
+
+LLAMA = "b13550"
+LLAMA_SHA256 = "b88a1c050a9042481531dbbe1f466814eb867b001f6521d393cc671c919fbb2d"
+CODE = "https://github.com/ggml-org/llama.cpp"
+TOOLS = Path("tools")
+PORT = 8099
+
+
+def programs() -> Path:
+    """Downloads the programs that shrink and run a model."""
+    folder = TOOLS / LLAMA
+    if not folder.exists():
+        TOOLS.mkdir(exist_ok=True)
+        packed = TOOLS / "llama.tar.gz"
+        urllib.request.urlretrieve(f"{CODE}/releases/download/{LLAMA}/llama-{LLAMA}-bin-ubuntu-x64.tar.gz", packed)
+        if hashlib.sha256(packed.read_bytes()).hexdigest() != LLAMA_SHA256:
+            raise ValueError("The programs of llama.cpp aren't the ones that this project was made with.")
+        with tarfile.open(packed) as archive:
+            archive.extractall(folder, filter="data")
+    return next(folder.rglob("llama-quantize")).parent
+
+
+def shrink(model: Path, out: Path, kinds: list[str]) -> dict[str, Path]:
+    """Writes the model into one file for each kind. "F16" is the full size, "Q8_0" about half and "Q4_K_M" about a third."""
+    code = TOOLS / "llama.cpp"
+    if not code.exists():
+        TOOLS.mkdir(exist_ok=True)
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", LLAMA, CODE, str(code)], check=True)
+    out.mkdir(parents=True, exist_ok=True)
+    full = out / "f16.gguf"
+    subprocess.run(
+        [sys.executable, str(code / "convert_hf_to_gguf.py"), str(model), "--outfile", str(full), "--outtype", "f16"], check=True
+    )
+    files = {"F16": full}
+    for kind in kinds:
+        files[kind] = out / f"{kind.lower()}.gguf"
+        subprocess.run([str(programs() / "llama-quantize"), str(full), str(files[kind]), kind], check=True)
+    return files
+
+
+class Packed:
+    """Takes the first two parts of the exam.
+
+    `system` gives the instructions for a chat. `lead` comes before every answer:
+    some models think aloud unless they find an empty thought there.
+    """
+
+    def __init__(self, file: Path, system: Callable[[Chat], str] = lambda chat: SYSTEM, lead: str = "", together: int = 4):
+        self.system, self.lead, self.together = system, lead, together
+        command = [programs() / "llama-server", "-m", file, "--port", PORT, "-c", 4096 * together, "-np", together]
+        self.server = subprocess.Popen([str(part) for part in command], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(300):
+            time.sleep(1)
+            try:
+                if self.ask("health")["status"] == "ok":
+                    break
+            except OSError:
+                continue
+        else:
+            self.close()
+            raise TimeoutError("llama.cpp didn't start.")
+        (self.mark,) = self.ask("tokenize", content=MARK)["tokens"]
+        (self.end,) = self.ask("tokenize", content=END)["tokens"]
+
+    def __enter__(self) -> "Packed":
+        return self
+
+    def __exit__(self, *_) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self.server.terminate()
+        self.server.wait()
+
+    def ask(self, what: str, **question) -> dict:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{PORT}/{what}",
+            json.dumps(question).encode() if question else None,
+            {"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=900) as answer:
+            return json.load(answer)
+
+    def reads_like(self, encode: Callable[[str], list[int]], chats: list[Chat]) -> bool:
+        """True if llama.cpp cuts the chats into the same tokens as the program that trained the model."""
+        texts = [before_step(chat.turns, []) for chat in chats]
+        return all(self.ask("tokenize", content=text, add_special=True)["tokens"] == encode(text) for text in texts)
+
+    def each(self, do: Callable, moments: list[Moment]) -> list:
+        """Goes through several chats at a time. Within a chat it keeps the order, so llama.cpp reads every word only once."""
+        chats: dict[int, list[int]] = {}
+        for place, moment in enumerate(moments):
+            chats.setdefault(moment.chat.id, []).append(place)
+        answers: list = [None] * len(moments)
+        slots: queue.SimpleQueue = queue.SimpleQueue()
+        for slot in range(self.together):
+            slots.put(slot)
+
+        def one(places: list[int]) -> None:
+            slot = slots.get()
+            try:
+                for place in places:
+                    moment = moments[place]
+                    text = before_step(moment.turns, moment.done, self.system(moment.chat), self.lead)
+                    answers[place] = do(text, id_slot=slot, temperature=0, cache_prompt=True)
+            finally:
+                slots.put(slot)
+
+        with ThreadPoolExecutor(self.together) as pool:
+            list(pool.map(one, chats.values()))
+        return answers
+
+    def use_tool(self, moments: list[Moment]) -> list[Step]:
+        # The tool is due, so the mark at the start of the line is a given.
+        def write(text: str, **options) -> Step:
+            answer = self.ask("completion", prompt=text + MARK, n_predict=48, stop=["\n", END], **options)
+            return read_step(MARK + first_line(answer["content"]))
+
+        return self.each(write, moments)
+
+    def plan(self, moments: list[Moment]) -> list[str]:
+        def think(text: str, **options) -> str:
+            answer = self.ask("completion", prompt=text, n_predict=1, n_probs=50, **options)
+            top = answer["completion_probabilities"][0]["top_logprobs"]
+            chances = {it["id"]: math.exp(it["logprob"]) for it in top}
+            return decide(chances.get(self.mark, 0), chances.get(self.end, 0))
+
+        return self.each(think, moments)
