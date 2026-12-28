@@ -41,8 +41,6 @@ build-backend = "uv_build"
 # Never install a release younger than a week. Hijacked packages are usually
 # caught and pulled within days.
 exclude-newer = "7 days"
-# The index of PyTorch doesn't say when a file was added.
-exclude-newer-package = { torch = false }
 
 # The version of PyTorch for computers without a graphics card is 20 times smaller.
 [tool.uv.sources]

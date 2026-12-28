@@ -25,21 +25,19 @@ jobs:
       - run: pipx install uv==0.13.17
       - name: Lock and install
         run: |
-          uv lock 2>&1 | tee lock.txt || { echo "::error title=lock::$(tail -c 1500 lock.txt | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
-          time uv sync --no-default-groups --group train
-          uv run --no-sync python - <<'PY'
-          import re
-          text = open("uv.lock").read()
-          for part in text.split("[[package]]"):
-              if re.search(r'^name = "torch"$', part, re.M):
-                  part = part.strip()
-                  for k in range(0, len(part), 3500):
-                      print(f"::notice title=lock {k // 3500}::" + part[k : k + 3500].replace("%", "%25").replace("\n", "%0A"))
+          uv lock
+          uv sync --no-default-groups --group train
+          python3 - <<'PY'
+          import base64, lzma
+          text = base64.b64encode(lzma.compress(open("uv.lock", "rb").read(), preset=9)).decode()
+          for k in range(0, len(text), 30000):
+              print(f"::notice title=lock {k // 30000}::{text[k : k + 30000]}")
           PY
       - name: Train for a moment
         run: |
+          echo '{ "base": "HuggingFaceTB/SmolLM2-135M-Instruct", "rounds": 4, "parts": 10, "rate": 0.0003, "batch": 3000, "renamed": 0.7 }' > recipe.json
           for kind in short long; do
             [ $kind = long ] && sed -i 's/return re.search.*/return False/' src/redress/train.py
-            uv run --no-sync redress learn 1 0 --limit 50 --out copy 2>&1 | tee log.txt
-            echo "::notice title=speed $kind ${{ matrix.machine }}::$(lscpu | grep 'Model name' | tr -s ' ') $(nproc) cores $(grep -o -w -E '[a-z0-9_]*bf16' /proc/cpuinfo | sort -u | tr '\n' ' ') $(tail -1 log.txt)"
+            uv run --no-sync redress learn 1 0 --limit 100 --out copy 2>&1 | tee log.txt
+            echo "::notice title=speed $kind ${{ matrix.machine }}::$(lscpu | grep 'Model name' | tr -s ' ') $(nproc) cores $(grep -o -w -E '[a-z0-9_]*bf16' /proc/cpuinfo | sort -u | tr '\n' ' ') $(tail -4 log.txt | tr '\n' ' ')"
           done
