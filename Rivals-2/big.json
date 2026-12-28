@@ -1,0 +1,353 @@
+{
+ "who": "Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf",
+ "prompt": true,
+ "part": "dev",
+ "new_names": false,
+ "minutes": 88.5,
+ "chats": 48,
+ "exam": {
+  "exact": {
+   "right": 0.6907894736842105,
+   "low": 0.6056338028169014,
+   "high": 0.7755102040816326,
+   "number": 152
+  },
+  "tool": {
+   "right": 0.7697368421052632,
+   "low": 0.6815286624203821,
+   "high": 0.8435374149659864,
+   "number": 152
+  },
+  "timing": {
+   "right": 0.7458379578246392,
+   "low": 0.7077777777777777,
+   "high": 0.7829293993677555,
+   "number": 901
+  },
+  "noticed": 0.7763157894736842,
+  "needless": 0.260347129506008,
+  "by_tool": {
+   "pull-up-account": [
+    28,
+    31
+   ],
+   "verify-identity": [
+    13,
+    16
+   ],
+   "validate-purchase": [
+    12,
+    13
+   ],
+   "select-faq": [
+    3,
+    12
+   ],
+   "enter-details": [
+    7,
+    10
+   ],
+   "record-reason": [
+    5,
+    9
+   ],
+   "update-order": [
+    2,
+    8
+   ],
+   "ask-the-oracle": [
+    2,
+    8
+   ],
+   "make-purchase": [
+    5,
+    7
+   ],
+   "subscription-status": [
+    6,
+    7
+   ],
+   "promo-code": [
+    4,
+    4
+   ],
+   "membership": [
+    4,
+    4
+   ],
+   "send-link": [
+    4,
+    4
+   ],
+   "try-again": [
+    2,
+    3
+   ],
+   "offer-refund": [
+    1,
+    3
+   ],
+   "shipping-status": [
+    2,
+    3
+   ],
+   "make-password": [
+    0,
+    3
+   ],
+   "update-account": [
+    0,
+    2
+   ],
+   "log-out-in": [
+    2,
+    2
+   ],
+   "notify-team": [
+    2,
+    2
+   ],
+   "instructions": [
+    1,
+    1
+   ]
+  },
+  "mistakes": [
+   [
+    1452,
+    "> record-reason: 4055 primrose ave baltimore, ca 66413",
+    "> record-reason: 4055 primrose ave"
+   ],
+   [
+    1452,
+    "> update-account: 4055 primrose ave baltimore",
+    "> update-account: 4055 primrose ave baltimore, ca 66413"
+   ],
+   [
+    4688,
+    "> pull-up-account: ahokjpdl08abf",
+    "> pull-up-account: ahokjpd108abf"
+   ],
+   [
+    792,
+    "> record-reason: 9",
+    "> record-reason: 9 days"
+   ],
+   [
+    792,
+    "> update-order: 8395 woodshore st san mateo tx 34225",
+    "> enter-details: 8395 woodshore st san mateo tx 34225"
+   ],
+   [
+    6096,
+    "> try-again",
+    "> pull-up-account: joyce wu"
+   ],
+   [
+    6096,
+    "> enter-details: competitor",
+    "> pull-up-account: joyce wu"
+   ],
+   [
+    6096,
+    "> validate-purchase: joyce wu; aayakvlbvu; 2893959786",
+    "> pull-up-account: aayakvlbvu"
+   ],
+   [
+    6096,
+    "> verify-identity: jwu23917; jwu23917@email.com; 2893959786",
+    "> verify-identity: joyce wu; aayakvlbvu; 2893959786"
+   ],
+   [
+    3823,
+    "> offer-refund: 199",
+    "> offer-refund: 99"
+   ],
+   [
+    421,
+    "> select-faq: policy_2",
+    "> validate-purchase: david williams; davidwilliams@email.com; 1234567890"
+   ],
+   [
+    421,
+    "> select-faq: policy_1",
+    "> membership: gold"
+   ],
+   [
+    3251,
+    "> offer-refund: 69",
+    "> update-order: change item"
+   ],
+   [
+    8317,
+    "> select-faq: timing_4",
+    "> ask-the-oracle"
+   ],
+   [
+    5564,
+    "> ask-the-oracle",
+    "> validate-purchase: crystal minh; ibnmnzxpkf; 8806472327"
+   ],
+   [
+    5564,
+    "> make-purchase: guess jeans",
+    "> make-purchase: guess jeans and calvin klein jeans"
+   ],
+   [
+    6145,
+    "> select-faq: jacket_other_2",
+    "> pull-up-account: tommy hilfiger jacket"
+   ],
+   [
+    5029,
+    "> ask-the-oracle",
+    "> validate-purchase: crystal minh; crystalminh@gmail.com; 2518583103"
+   ],
+   [
+    5029,
+    "> update-order: change time",
+    "> shipping-status: in transit"
+   ],
+   [
+    8507,
+    "> update-account: renew subscription",
+    "> enter-details: 55"
+   ],
+   [
+    5299,
+    "> select-faq: shirt_how_4",
+    "> instructions"
+   ],
+   [
+    6902,
+    "> update-order: change order",
+    "> membership: bronze"
+   ],
+   [
+    1349,
+    "> enter-details: 123456 covid lane, unit 19 china, ontario 90222",
+    "> enter-details: 123456 covid lane, unit 19 china, ontario"
+   ],
+   [
+    449,
+    "> pull-up-account: chloe zhang",
+    "> verify-identity: chloe zhang; chloezhang; 15225"
+   ],
+   [
+    449,
+    "> enter-details: czhang1",
+    "> verify-identity: chloe zhang; 15225; 842-315-2785"
+   ],
+   [
+    449,
+    "> make-password",
+    "> verify-identity: chloe zhang; 15225; 842-315-2785"
+   ],
+   [
+    449,
+    "> make-password",
+    "> ask-the-oracle"
+   ],
+   [
+    10034,
+    "> update-order: change date",
+    "> record-reason: change date"
+   ],
+   [
+    2520,
+    "> select-faq: boots_other_2",
+    "> log-out-in"
+   ],
+   [
+    1399,
+    "> verify-identity: alessandro phoenix; aphoenix382; 3367625465",
+    "> pull-up-account: aphoenix382"
+   ],
+   [
+    1399,
+    "> ask-the-oracle",
+    "> validate-purchase: alessandro phoenix; alessandrophoenix@email.com; 3367625465"
+   ],
+   [
+    1399,
+    "> update-order: 49.00",
+    "> offer-refund: 49"
+   ],
+   [
+    9394,
+    "> select-faq: shirt_how_1",
+    "> verify-identity: crystal minh; 123456789; 987654321"
+   ],
+   [
+    9999,
+    "> ask-the-oracle",
+    "> subscription-status"
+   ],
+   [
+    2996,
+    "> update-order: 8664 brushwick dr la fayette, mi 65101",
+    "> enter-details: 8664 brushwick dr la fayette, mi 65101"
+   ],
+   [
+    2996,
+    "> make-purchase: calvin klein jacket",
+    "> make-purchase: jacket brand: calvin_klein; jeans brand: guess; boots brand: calvin_klein"
+   ],
+   [
+    4275,
+    "> record-reason: add value",
+    "> record-reason: previous purchase"
+   ],
+   [
+    2825,
+    "> pull-up-account: joyce wu",
+    "> validate-purchase: joyce wu; jwu@email.com; 8837994642"
+   ],
+   [
+    2825,
+    "> shipping-status: order received",
+    "> update-order: waive fee"
+   ],
+   [
+    1322,
+    "> record-reason: 1",
+    "> record-reason: yesterday"
+   ],
+   [
+    3056,
+    "> ask-the-oracle",
+    "> subscription-status"
+   ],
+   [
+    3056,
+    "> ask-the-oracle",
+    "> record-reason: subscription refund"
+   ],
+   [
+    9004,
+    "> select-faq: jacket_other_3",
+    "> pull-up-account: tommy hilfiger jacket"
+   ],
+   [
+    6899,
+    "> select-faq: membership_2",
+    "> verify-identity: [full name]; [account id]; [order id or zip code]"
+   ],
+   [
+    9632,
+    "> make-password",
+    "> verify-identity: chloe zhang; czhang73; 738902"
+   ],
+   [
+    930,
+    "> verify-identity: alessandro phoenix; wyqhqgqnvq; 5817406904",
+    "> verify-identity: alessandro phoenix; alessandro phoenix; 8407347759"
+   ],
+   [
+    930,
+    "> subscription-status",
+    "> send-link"
+   ]
+  ]
+ }
+}
