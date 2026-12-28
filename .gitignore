@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kaggle.json
+access_token
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# What the project downloads or makes: chats, models, programs
+data/
+tools/
+downloaded/
+*.gguf
+*.safetensors
+
+# Node
+node_modules/
+
+# Logs, editors, macOS, Vercel
+*.log
+.idea/
+.vscode/
+.DS_Store
+.vercel/
