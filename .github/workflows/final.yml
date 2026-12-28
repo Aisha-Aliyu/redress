@@ -1,7 +1,7 @@
 name: Final exam
 
-# The end of the training. The model from the run in final.json takes the exam with
-# the test chats, once, and then goes into a release.
+# The end of the training. The model from the run in final.json goes into a release
+# and takes the exam with the test chats.
 on:
   push:
     branches: ["train**"]
@@ -27,9 +27,19 @@ jobs:
       run: ${{ steps.final.outputs.run }}
       version: ${{ steps.final.outputs.version }}
 
+  shrink:
+    name: Small files
+    needs: final
+    uses: ./.github/workflows/shrink.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      run: ${{ needs.final.outputs.run }}
+
   exam:
     name: Exam
-    needs: final
+    needs: [final, shrink]
     uses: ./.github/workflows/exam.yml
     permissions:
       actions: read
@@ -47,7 +57,7 @@ jobs:
 
   release:
     name: Release
-    needs: [final, exam]
+    needs: [final, shrink]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -62,9 +62,17 @@ jobs:
       start: round-3
       parts: ${{ needs.recipe.outputs.parts }}
 
+  shrink:
+    name: Small files
+    needs: round-4
+    uses: ./.github/workflows/shrink.yml
+    permissions:
+      actions: read
+      contents: read
+
   exam:
     name: Exam
-    needs: round-4
+    needs: shrink
     uses: ./.github/workflows/exam.yml
     permissions:
       actions: read
