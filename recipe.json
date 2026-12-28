@@ -1,0 +1,8 @@
+{
+  "base": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "rounds": 4,
+  "parts": 10,
+  "rate": 0.0003,
+  "batch": 3000,
+  "renamed": 0.7
+}
