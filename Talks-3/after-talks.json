@@ -1,0 +1,416 @@
+{
+ "jeans": [
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Hello, how can I help you today?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Hi! I bought a pair of jeans, but they are too small. I'd like to return them."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "I can help you with that. Can I have your full name or account ID?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Aaliyah Okafor"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "pull-up-account",
+     "details": [
+      "aaliyah okafor"
+     ]
+    },
+    {
+     "text": "Thank you Aaliyah. Can I also have your username, email address, and order ID?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "aokafor21, aokafor21@email.com, 7284910035"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "validate-purchase",
+     "details": [
+      "aokafor21",
+      "aokafor21@email.com",
+      "7284910035"
+     ]
+    },
+    {
+     "text": "Thank you. What is your membership level?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "gold"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "membership",
+     "details": [
+      "gold"
+     ]
+    },
+    {
+     "text": "Great, I can process your return. Can I have your full address for the shipping label?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "418 Lincoln Ave, Newark, CA 35691"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "enter-details",
+     "details": [
+      "418 lincoln ave, newark, ca 35691"
+     ]
+    },
+    {
+     "text": "How would you like to process your return? By mail, in store, or at a drop off center?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "By mail, please."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "update-order",
+     "details": [
+      "by mail"
+     ]
+    },
+    {
+     "text": "Great, your return has been processed. Is there anything else I can help you with today?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "No, that's all. Thank you!"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "You're welcome. Have a great day!"
+    }
+   ]
+  }
+ ],
+ "password": [
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Hello, how can I help you today?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Hello, I forgot my password and can't get into my account."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "I can help you with that. Can I have your full name or account ID?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Thabo Walker"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "pull-up-account",
+     "details": [
+      "thabo walker"
+     ]
+    },
+    {
+     "text": "Thank you, can I have your username?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "twalker88"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "enter-details",
+     "details": [
+      "twalker88"
+     ]
+    },
+    {
+     "text": "I will need your PIN number or the answer to your security question."
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "My PIN is 730164."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "make-password",
+     "details": []
+    },
+    {
+     "text": "Your new password is {password}"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Great, thank you!"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Is there anything else I can help you with?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "No, that's all."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Have a great day!"
+    }
+   ]
+  }
+ ],
+ "parcel": [
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Hello, how can I help you today?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Hi, my order says it was delivered, but I never got it."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Okay, I can look into that for you. Can I get your full name or account ID?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "Mia Kowalski"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "pull-up-account",
+     "details": [
+      "mia kowalski"
+     ]
+    },
+    {
+     "text": "Thank you, can I also get your username, email address, and order ID?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "mkowalski7, mkowalski7@email.com, 5562038174"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "validate-purchase",
+     "details": [
+      "mkowalski7",
+      "mkowalski7@email.com",
+      "5562038174"
+     ]
+    },
+    {
+     "text": "Okay, I've validated your purchase."
+    },
+    {
+     "text": "Can you tell me the shipping status of your order?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "It says delivered."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "shipping-status",
+     "details": [
+      "delivered"
+     ]
+    },
+    {
+     "text": "Okay, I can go ahead and send you a new order. Can I get your address?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "93 Kennedy Street, La Fayette, MI 47590"
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "tool": "update-order",
+     "details": [
+      "93 kennedy street, la fayette, mi 47590"
+     ]
+    },
+    {
+     "text": "Okay, I've sent the new order to you."
+    },
+    {
+     "text": "Is there anything else I can help you with today?"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "steps": [
+    {
+     "text": "No, thanks."
+    }
+   ]
+  },
+  {
+   "who": "staff",
+   "steps": [
+    {
+     "text": "Okay, have a great day!"
+    }
+   ]
+  }
+ ]
+}
