@@ -18,15 +18,16 @@ jobs:
         with:
           pattern: result-*
           path: found
+          merge-multiple: true
       - name: Add the results
         env:
-          FOLDER: runs/${{ github.workflow }}-${{ github.run_number }}
+          FOLDER: ${{ github.workflow }}-${{ github.run_number }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           address="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
           git clone --quiet --depth=1 --branch runs "$address" runs || git init --quiet --initial-branch=runs runs
-          mkdir -p "$FOLDER"
-          find found -name "*.json" -not -path "*/answers/*" -exec cp {} "$FOLDER/" \;
+          mkdir -p "runs/$FOLDER"
+          cp found/*.json "runs/$FOLDER/"
           # Vercel hosts the website, and would put this branch online as well.
           echo '{ "git": { "deploymentEnabled": false } }' > runs/vercel.json
           cd runs

@@ -51,7 +51,7 @@ jobs:
       - run: uv run --no-sync redress shrink --model "$BASE" --kinds
       - run: uv run --no-sync redress exam before packed/f16.gguf --part "$PART" --prompt --chats 200
       - run: uv run --no-sync redress exam before-short packed/f16.gguf --part "$PART" --chats 200
-      - run: uv run --no-sync redress pick before "$BASE" --part "$PART" --prompt --number 200
+      - run: uv run --no-sync redress pick before "$BASE" --part "$PART" --prompt --number 200 --out new
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: answers-before
@@ -59,11 +59,12 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: result-before
-          path: results
+          path: new
 
   big:
     name: Big model ${{ matrix.share }}
     strategy:
+      fail-fast: false
       matrix:
         share: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-24.04
@@ -99,11 +100,11 @@ jobs:
           merge-multiple: true
       - run: pipx install uv==0.13.17
       - run: uv sync --locked --no-default-groups
-      - run: uv run --no-sync redress report
+      - run: uv run --no-sync redress report --out new
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: result-rivals
-          path: results
+          path: new
 
   keep:
     name: Keep the results
