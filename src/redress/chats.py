@@ -26,7 +26,7 @@ FOLDER = Path(os.environ.get("REDRESS_DATA", "data"))
 
 # A few people forgot that they were playing, and a few were rude.
 UNFIT = re.compile(r"\b(m?turk(er|ers)?|requester|this hit|fuck\w*|shit\w*|bitch\w*|wtf)\b", re.IGNORECASE)
-SHOP = re.compile(r"\b(https?://)?(www\.)?acme(\s*-?\s*(brands?|corp\w*|co|inc))?\b(\.com\S*)?", re.IGNORECASE)
+SHOP = re.compile(r"\b(https?://)?(www\.)?_?acme\w*(\s*-?\s*(brands?|corp\w*|co|inc)\b)?(\.com(/[\w/-]*)?)?", re.IGNORECASE)
 
 # Things that only the shop's computer can know. A model leaves a gap for them, so it can't make them up.
 GAPS = {
@@ -95,7 +95,7 @@ def read_chat(raw: dict, swap=str) -> Chat:
         if who == "action" and (tool not in TOOLS or BROWSING.fullmatch(tool)):
             continue
         if who == "action":
-            step = Step(tool=tool, details=tuple(filter(None, (tidy(swap(it), tool) for it in details))))
+            step = Step(tool=tool, details=tuple(filter(None, (tidy(clean(swap(it)), tool) for it in details))))
             used.add(tool)
         else:
             text = clean(swap(text))
@@ -115,7 +115,7 @@ def read_chat(raw: dict, swap=str) -> Chat:
 
 def clean(text: str) -> str:
     text = text.translate(str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\xb4": "'", "\xa0": " "}))
-    text = SHOP.sub("Redress", text)
+    text = SHOP.sub("Redress", re.sub("([a-z])(Acme)", r"\1 \2", text))
     return re.sub(r"\s+", " ", text).strip().rstrip(">]\\").lstrip(">").strip()
 
 
