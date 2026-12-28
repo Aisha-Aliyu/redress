@@ -34,6 +34,7 @@ def test_a_perfect_candidate_gets_everything_right(chats):
     for part in (report.exact, report.tool, report.timing):
         assert (part.right, part.low, part.high) == (1, 1, 1)
     assert (report.noticed, report.needless, report.mistakes) == (1, 0, [])
+    assert report.plans["wait"] == {"tool": 0, "say": 0, "wait": 120}
     assert report.by_tool == {"pull-up-account": (40, 40), "offer-refund": (40, 40)}
 
 
@@ -42,6 +43,14 @@ def test_mistakes_cost_points(chats):
     assert report.exact.right == pytest.approx(1 - 8 / 80)
     assert report.timing.right == pytest.approx(1 - 8 / (40 * 8))
     assert len(report.mistakes) == 8
+
+
+def test_a_candidate_that_never_waits_loses_points(chats):
+    class Chatterbox(Human):
+        def plan(self, asked):
+            return ["say" if it.kind == "wait" else it.kind for it in asked]
+
+    assert grade(examine(Chatterbox(), chats)).timing.right == pytest.approx(5 / 8)
 
 
 def test_two_computers_can_share_the_work(chats):

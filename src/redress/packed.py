@@ -15,7 +15,7 @@ from pathlib import Path
 
 from redress.chats import Chat, Turn, download
 from redress.exam import Moment
-from redress.model import END, SYSTEM, before_step, decide, first_line
+from redress.model import END, SYSTEM, before_step, decide, first_line, heading
 from redress.tools import MARK, Step, read_step
 
 LLAMA = "b13550"
@@ -143,23 +143,32 @@ class Packed:
 
         return self.each(write, moments)
 
-    def look(self, text: str, **options) -> tuple[str, str]:
-        """What to do next, and the most likely word to start a reply with."""
+    def look(self, text: str, **options) -> tuple[float, float, str]:
+        """The chance of a tool, the chance that the turn ends, and the most likely word to start a reply with."""
         answer = self.ask("completion", prompt=text, n_predict=1, n_probs=50, temperature=0, **options)
         top = answer["completion_probabilities"][0]["top_logprobs"]
         chances = {it["id"]: math.exp(it["logprob"]) for it in top}
         words = [it["token"] for it in top if it["id"] not in (self.mark, self.end)]
-        return decide(chances.get(self.mark, 0), chances.get(self.end, 0)), words[0]
+        return chances.get(self.mark, 0), chances.get(self.end, 0), words[0]
+
+    def next(self, text: str, **options) -> tuple[str, str]:
+        """What to do next, and the word to start a reply with."""
+        is_first = text.endswith(heading("staff") + self.lead)
+        # A turn ends right after its last word. Once there is a line break, another step has to follow.
+        if not is_first and self.look(text.removesuffix("\n"), **options)[1] >= 0.5:
+            return "wait", ""
+        tool, wait, word = self.look(text, **options)
+        return decide(tool, wait), word
 
     def plan(self, moments: list[Moment]) -> list[str]:
-        return self.each(lambda text, **options: self.look(text, **options)[0], moments)
+        return self.each(lambda text, **options: self.next(text, **options)[0], moments)
 
     def answer(self, chat: Chat, turns: list[Turn]) -> list[Step]:
         """Takes one step after the other, until it wants to wait for the customer. The website does the same."""
         done: list[Step] = []
         while len(done) < MOST_STEPS:
             text = before_step(turns, done, self.system(chat), self.lead)
-            plan, word = self.look(text)
+            plan, word = self.next(text)
             if plan == "wait" and done:
                 break
             start = MARK if plan == "tool" else word

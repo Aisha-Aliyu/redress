@@ -1,7 +1,7 @@
 """The exam. All candidates get the same questions about chats that none of them has seen.
 
 1. A tool is due. Which one, and with which details?
-2. Is it time for a tool at all, or should the staff talk or wait?
+2. What comes next: a tool, a reply, or a pause until the customer answers?
 3. Here are twenty replies from real chats. Which one belongs here?
 """
 
@@ -15,6 +15,7 @@ from redress.chats import Chat, Turn
 from redress.tools import Step, is_same, read_step
 
 REPLIES = 20
+PLANS = ("tool", "say", "wait")
 
 
 @dataclass
@@ -135,10 +136,13 @@ class Report:
     # The right tool with the right details, and the right tool with any details.
     exact: Score
     tool: Score
+    # The right plan: use a tool, say something, or wait.
     timing: Score
     # How often a tool was due and the candidate noticed, and how often it wanted one for nothing.
     noticed: float
     needless: float
+    # What the staff did, and what the candidate wanted to do instead.
+    plans: dict[str, dict[str, int]]
     by_tool: dict[str, tuple[int, int]]
     mistakes: list[tuple[int, str, str]]
 
@@ -153,12 +157,14 @@ def grade(answers: list[Answer]) -> Report:
         else:
             mistakes.append((it.chat, it.step, it.call))
     wanted = [(it.kind == "tool", it.plan == "tool") for it in answers]
+    plans = Counter((it.kind, it.plan) for it in answers)
     return Report(
         exact=score([(it.chat, is_same(step, call)) for it, step, call in due]),
         tool=score([(it.chat, step.tool == call.tool) for it, step, call in due]),
-        timing=score([(it.chat, (it.kind == "tool") == (it.plan == "tool")) for it in answers]),
+        timing=score([(it.chat, it.kind == it.plan) for it in answers]),
         noticed=sum(plan for is_due, plan in wanted if is_due) / len(due),
         needless=sum(plan for is_due, plan in wanted if not is_due) / (len(answers) - len(due)),
+        plans={kind: {plan: plans[kind, plan] for plan in PLANS} for kind in PLANS},
         by_tool={tool: (right[tool], number) for tool, number in asked.most_common()},
         mistakes=mistakes,
     )

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from redress.chats import Chat, Turn, load
 from redress.exam import Answer, choices, examine, grade, moments, score
-from redress.model import before_step, encode
+from redress.model import END, before_step, encode
 from redress.tools import Step
 
 # Qwen's models think aloud unless their answer starts with an empty thought.
@@ -213,8 +213,13 @@ def check_borders(tokenizer, chats: list[Chat]) -> None:
     for chat in chats:
         whole, _ = encode(tokenizer, chat)
         for number, turn in enumerate(chat.turns):
-            for k in range(len(turn.steps) if turn.who == "staff" else 0):
-                part = tokenizer.encode(before_step(chat.turns[:number], turn.steps[:k]), add_special_tokens=False)
+            if turn.who != "staff":
+                continue
+            texts = [before_step(chat.turns[:number], turn.steps[:k]) for k in range(len(turn.steps) + 1)]
+            # The turn ends right after its last word, not after a line break.
+            texts[-1] = texts[-1].removesuffix("\n") + END
+            for k, text in enumerate(texts):
+                part = tokenizer.encode(text, add_special_tokens=False)
                 if whole[: len(part)] != part:
                     raise ValueError(f"The tokens of chat {chat.id} change at step {k} of turn {number}.")
 

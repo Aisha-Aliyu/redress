@@ -16,8 +16,9 @@ def words_of(moment: Moment) -> tuple[str, str, str]:
     steps = [step for turn in moment.turns for step in turn.steps] + moment.done
     text = [step.tool.replace("-", "_") if step.tool else step.text.lower() for step in steps]
     used = [step.tool for step in steps if step.tool]
-    trail = " ".join([f"last_{k}_{tool}" for k, tool in enumerate(reversed(used[-3:]))] + used + [f"used_{len(used)}"])
-    return " ".join(text), " ".join(text[-3:]), trail
+    end = "nothing" if not moment.done else "tool" if steps[-1].tool else "question" if text[-1].endswith("?") else "statement"
+    trail = [*(f"last_{k}_{tool}" for k, tool in enumerate(reversed(used[-3:]))), *used, f"used_{len(used)}"]
+    return " ".join(text), " ".join(text[-3:]), " ".join([*trail, f"done_{min(len(moment.done), 3)}", f"after_{end}"])
 
 
 class Simple:
@@ -34,9 +35,9 @@ class Simple:
             TfidfVectorizer(token_pattern=r"\S+", ngram_range=(1, 2), min_df=2),
         ]
         table = hstack([reader.fit_transform([row[k] for row in rows]) for k, reader in enumerate(self.readers)]).tocsr()
-        is_tool = [moment.kind == "tool" for moment in learned]
-        self.when = SGDClassifier(loss="log_loss", alpha=2e-6, max_iter=12, random_state=0).fit(table, is_tool)
-        due = [k for k, it in enumerate(is_tool) if it]
+        kinds = [moment.kind for moment in learned]
+        self.when = SGDClassifier(loss="log_loss", alpha=2e-6, max_iter=12, random_state=0).fit(table, kinds)
+        due = [k for k, kind in enumerate(kinds) if kind == "tool"]
         self.which = SGDClassifier(loss="log_loss", alpha=2e-6, max_iter=12, random_state=0)
         self.which.fit(table[due], [learned[k].step.tool for k in due])
 
@@ -51,7 +52,7 @@ class Simple:
         return [Step(tool=str(tool), details=look_up(tool, moment)) for tool, moment in zip(tools, moments, strict=True)]
 
     def plan(self, moments: list[Moment]) -> list[str]:
-        return ["tool" if it else "say" for it in self.when.predict(self.table(moments))]
+        return [str(kind) for kind in self.when.predict(self.table(moments))]
 
 
 def last(found: list[str]) -> list[str]:
