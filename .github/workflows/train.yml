@@ -1,0 +1,104 @@
+name: Train
+
+# A new plan on a branch that starts with "train" goes to a free machine at Kaggle,
+# which has two graphics cards. The results end up on the branch "runs". This never
+# runs for the pull request of a stranger, because the keys would be in danger.
+on:
+  push:
+    branches: ["train**"]
+    paths: ["gpu/plan.json"]
+
+concurrency: train
+
+permissions: {}
+
+jobs:
+  learn:
+    name: Learn
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.17
+      - name: Train on Kaggle
+        run: uv run --locked --only-group kaggle gpu/send.py
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: downloaded
+          path: downloaded
+          if-no-files-found: ignore
+          retention-days: 5
+
+  # What needs no graphics card. This job sees no key, because it runs programs that it downloads.
+  shrink:
+    name: Shrink
+    needs: learn
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: downloaded
+          path: downloaded
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --group pack
+      - run: uv run --no-sync gpu/finish.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: finished
+          path: downloaded
+          if-no-files-found: ignore
+          retention-days: 5
+
+  keep:
+    name: Keep the results
+    needs: [learn, shrink]
+    if: "!cancelled()"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # for the branch with the results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.shrink.result == 'success' && 'finished' || 'downloaded' }}
+          path: downloaded
+      - name: Add them to the branch "runs"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          address="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
+          git clone --quiet --depth=1 --branch runs "$address" runs || git init --quiet --initial-branch=runs runs
+          mkdir -p "runs/$GITHUB_RUN_NUMBER"
+          cp gpu/plan.json "runs/$GITHUB_RUN_NUMBER/"
+          find downloaded -name "*.json" -not -path "*/models/*" -exec cp {} "runs/$GITHUB_RUN_NUMBER/" \;
+          find downloaded -name "*.log" -exec cp {} "runs/$GITHUB_RUN_NUMBER/kaggle.txt" \;
+          # Vercel hosts the website, and would put this branch online as well.
+          echo '{ "git": { "deploymentEnabled": false } }' > runs/vercel.json
+          cd runs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit --quiet --message "Results of run $GITHUB_RUN_NUMBER"
+          git push --quiet "$address" runs
+      - run: pipx install uv==0.13.17
+      - name: Publish the model
+        run: uv run --locked --only-group publish gpu/publish.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
