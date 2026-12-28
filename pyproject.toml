@@ -24,7 +24,7 @@ dev = [
 ]
 # To shrink a model, to reach the free graphics cards, and to publish.
 pack = ["sentencepiece>=0.2.3"]
-kaggle = ["kaggle>=2.2.4"]
+kaggle = ["kaggle>=2.2.4", "six>=1.17.0"]  # kaggle needs six, but forgot to say so
 publish = ["huggingface-hub>=2.7.0"]
 
 [build-system]

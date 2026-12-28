@@ -29,12 +29,15 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: downloaded
         if: always()
         with:
           name: downloaded
           path: downloaded
           if-no-files-found: ignore
           retention-days: 5
+    outputs:
+      downloaded: ${{ steps.downloaded.outputs.artifact-id }}
 
   # What needs no graphics card. This job sees no key, because it runs programs that it downloads.
   shrink:
@@ -66,7 +69,7 @@ jobs:
   keep:
     name: Keep the results
     needs: [learn, shrink]
-    if: "!cancelled()"
+    if: "!cancelled() && needs.learn.outputs.downloaded"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

@@ -1,6 +1,6 @@
 {
   "gpu": [
-    { "do": "train", "name": "try-lora", "base": "HuggingFaceTB/SmolLM2-135M-Instruct", "limit": 400, "epochs": 1, "number": 60, "keep": true },
+    { "do": "train", "name": "try-lora", "base": "HuggingFaceTB/SmolLM2-135M-Instruct", "limit": 400, "epochs": 1, "number": 80, "keep": true },
     { "do": "prompt", "name": "try-prompt", "base": "Qwen/Qwen3-0.6B", "silent": true, "number": 24 }
   ],
   "cpu": [
