@@ -99,8 +99,9 @@ def exam(options) -> None:
 
         answers = examine(Simple(load("train")), chats)
     else:
+        # In small groups, so that both parts of the exam only have to read the long instructions once.
         with open_packed(options) as packed:
-            answers = examine(packed, chats)
+            answers = [it for k in range(0, len(chats), packed.together) for it in examine(packed, chats[k : k + packed.together])]
     minutes = round((time.time() - begin) / 60, 1)
     write(options.out, f"{options.name}-{options.share}", **about(options), minutes=minutes, answers=[astuple(it) for it in answers])
 

@@ -3,7 +3,6 @@
 import hashlib
 import json
 import math
-import queue
 import subprocess
 import sys
 import tarfile
@@ -73,6 +72,8 @@ class Packed:
     def __init__(self, file: Path, system: Callable[[Chat], str] = lambda chat: SYSTEM, lead: str = "", together: int = 4):
         self.system, self.lead, self.together = system, lead, together
         command = [programs() / "llama-server", "-m", file, "--port", PORT, "-c", 4096 * together, "-np", together]
+        # It would also keep the chats that are finished, and a big model then fills the whole memory.
+        command += ["--cache-ram", 0]
         self.server = subprocess.Popen([str(part) for part in command], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(300):
             time.sleep(1)
@@ -112,27 +113,25 @@ class Packed:
         return all(self.ask("tokenize", content=text, add_special=True)["tokens"] == encode(text) for text in texts)
 
     def each(self, do: Callable, moments: list[Moment]) -> list:
-        """Goes through several chats at a time. Within a chat it keeps the order, so llama.cpp reads every word only once."""
+        """Goes through several chats at a time.
+
+        Every chat stays with one reader and keeps its order, because llama.cpp
+        remembers what each reader has read last, and only reads what is new.
+        """
         chats: dict[int, list[int]] = {}
         for place, moment in enumerate(moments):
             chats.setdefault(moment.chat.id, []).append(place)
         answers: list = [None] * len(moments)
-        slots: queue.SimpleQueue = queue.SimpleQueue()
-        for slot in range(self.together):
-            slots.put(slot)
 
-        def one(places: list[int]) -> None:
-            slot = slots.get()
-            try:
+        def read(slot: int) -> None:
+            for places in list(chats.values())[slot :: self.together]:
                 for place in places:
                     moment = moments[place]
                     text = before_step(moment.turns, moment.done, self.system(moment.chat), self.lead)
                     answers[place] = do(text, id_slot=slot)
-            finally:
-                slots.put(slot)
 
         with ThreadPoolExecutor(self.together) as pool:
-            list(pool.map(one, chats.values()))
+            list(pool.map(read, range(self.together)))
         return answers
 
     def use_tool(self, moments: list[Moment]) -> list[Step]:
