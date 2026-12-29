@@ -19,12 +19,22 @@ PLANS = ("tool", "say", "wait")
 
 
 @dataclass
-class Moment:
-    """A point in a chat where the staff take a step."""
+class Question:
+    """All that a candidate gets to see: a chat up to a point where the staff take a step."""
 
-    chat: Chat
+    chat: int
+    # What the customer is going to want. Only the instructions for models without training
+    # look at it, to find the right page of the handbook. The others don't get this hint.
+    case: str
     turns: list[Turn]
     done: list[Step]
+
+
+@dataclass
+class Moment:
+    """A question together with its answer. Nobody who takes the exam gets to see one."""
+
+    question: Question
     # What the human did. None means that they waited for the customer.
     step: Step | None
 
@@ -35,17 +45,17 @@ class Moment:
 
 @dataclass
 class Choice:
-    """A moment, twenty replies, and the place of the one that the human gave."""
+    """A question, twenty replies, and the place of the one that the human gave."""
 
-    moment: Moment
+    question: Question
     replies: list[str]
     right: int
 
 
 class Candidate(Protocol):
-    def use_tool(self, moments: list[Moment]) -> list[Step]: ...
+    def use_tool(self, questions: list[Question]) -> list[Step]: ...
 
-    def plan(self, moments: list[Moment]) -> list[str]:
+    def plan(self, questions: list[Question]) -> list[str]:
         """What to do next: "tool", "say" or "wait"."""
 
 
@@ -57,7 +67,7 @@ def moments(chats: Iterable[Chat]) -> list[Moment]:
                 continue
             for k in range(len(turn.steps) + 1):
                 step = turn.steps[k] if k < len(turn.steps) else None
-                found.append(Moment(chat, chat.turns[:number], turn.steps[:k], step))
+                found.append(Moment(Question(chat.id, chat.case, chat.turns[:number], turn.steps[:k]), step))
     return found
 
 
@@ -67,13 +77,16 @@ def choices(everything: list[Moment], number: int, seed: int = 0) -> list[Choice
     replies = [moment for moment in everything if moment.kind == "say" and len(moment.step.text.split()) >= 4]
     found = []
     for moment in chance.sample(replies, min(number, len(replies))):
-        texts = [moment.step.text]
+        texts, chat = [moment.step.text], moment.question.chat
+        others = {it.step.text.lower() for it in replies if it.question.chat != chat} - {texts[0].lower()}
+        if len(others) < REPLIES - 1:
+            raise ValueError(f"The other chats don't have {REPLIES - 1} different replies. Please take more chats.")
         while len(texts) < REPLIES:
             other = chance.choice(replies)
-            if other.chat is not moment.chat and other.step.text.lower() not in map(str.lower, texts):
+            if other.question.chat != chat and other.step.text.lower() not in map(str.lower, texts):
                 texts.append(other.step.text)
         chance.shuffle(texts)
-        found.append(Choice(moment, texts, texts.index(moment.step.text)))
+        found.append(Choice(moment.question, texts, texts.index(moment.step.text)))
     return found
 
 
@@ -93,12 +106,12 @@ class Answer:
 def examine(candidate: Candidate, chats: list[Chat]) -> list[Answer]:
     """Gives the first two parts of the exam."""
     everything = moments(chats)
-    due = [moment for moment in everything if moment.kind == "tool"]
-    calls = iter(candidate.use_tool(due))
+    calls = iter(candidate.use_tool([moment.question for moment in everything if moment.kind == "tool"]))
+    plans = candidate.plan([moment.question for moment in everything])
     answers = []
-    for moment, plan in zip(everything, candidate.plan(everything), strict=True):
+    for moment, plan in zip(everything, plans, strict=True):
         lines = (str(moment.step), str(next(calls))) if moment.kind == "tool" else ()
-        answers.append(Answer(moment.chat.id, moment.kind, plan, *lines))
+        answers.append(Answer(moment.question.chat, moment.kind, plan, *lines))
     return answers
 
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import torch
 
 from redress.chats import Chat, load
-from redress.exam import Choice
+from redress.exam import Question
 from redress.model import before_step, encode
 
 
@@ -165,14 +165,13 @@ class Reader:
         return self.tokenizer.encode(text, add_special_tokens=False)
 
     @torch.no_grad()
-    def pick(self, choices: list[Choice]) -> list[int]:
+    def pick(self, asked: list[tuple[Question, list[str]]]) -> list[int]:
         """Takes the reply whose words are the most likely ones on average."""
         picked = []
-        for choice in choices:
-            moment = choice.moment
-            system = {"system": self.system(moment.chat)} if self.system else {}
-            start = torch.tensor([self.tokens(before_step(moment.turns, moment.done, **system))])
-            replies = [self.tokens(reply) for reply in choice.replies]
+        for question, texts in asked:
+            system = {"system": self.system(question.case)} if self.system else {}
+            start = torch.tensor([self.tokens(before_step(question.turns, question.done, **system))])
+            replies = [self.tokens(text) for text in texts]
             table, mask = collate([(reply, [1] * len(reply)) for reply in replies])
             mask = (mask == 1).long()
             # All replies have the same chat before them, so the model reads it once.

@@ -30,8 +30,12 @@ ANSWERS = {
 OPEN = ("record-reason", "enter-details", "update-order")
 
 
-def instructions(examples: list[Chat], seed: int = 0) -> Callable[[Chat], str]:
-    """All tools, the right page of the handbook, and a whole chat about the same case."""
+def instructions(examples: list[Chat], seed: int = 0) -> Callable[[str], str]:
+    """All tools, the right page of the handbook, and a whole chat about the same case.
+
+    To find the page, it has to know the case before the chat has begun. Neither
+    the trained model nor the classifier gets this hint.
+    """
     pages, chance = handbook(), random.Random(seed)
     alike: dict[str, list[Chat]] = {}
     for chat in examples:
@@ -39,10 +43,10 @@ def instructions(examples: list[Chat], seed: int = 0) -> Callable[[Chat], str]:
     # A chat that shows as many tools as possible, and isn't too long.
     models = {case: max(chance.sample(some, min(12, len(some))), key=value) for case, some in alike.items()}
 
-    def write(chat: Chat) -> str:
-        shown = models.get(chat.case) or models[min(models)]
+    def write(case: str) -> str:
+        shown = models.get(case) or models[min(models)]
         example = "\n".join(f"{'Customer' if turn.who == 'customer' else 'You'}:\n{turn}" for turn in shown.turns)
-        return PROMPT.format(mark=MARK, tools=tool_list(), page=page_for(chat.case, pages) + answers(chat.case), example=example)
+        return PROMPT.format(mark=MARK, tools=tool_list(), page=page_for(case, pages) + answers(case), example=example)
 
     return write
 

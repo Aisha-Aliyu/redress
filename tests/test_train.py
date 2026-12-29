@@ -84,9 +84,15 @@ def test_an_average_is_an_average(tokenizer, tmp_path):
     assert all(torch.allclose(weight, torch.tensor(2.0)) for weight in mean.values())
 
 
-def test_the_same_seed_gives_the_same_model(tokenizer, chats):
-    one, two = (learn(tiny_model(tokenizer), tokenizer, QUICK, 1, 0, chats)[1]["losses"] for _ in range(2))
-    assert one == two
+def test_the_same_recipe_gives_the_same_model(tokenizer, chats):
+    recipe, weights = Recipe("tiny", rounds=1, rate=6e-3, batch=1500, rank=4), []
+    for noise in (1, 2):
+        model = tiny_model(tokenizer)
+        # Whatever happened before the training must not matter.
+        torch.manual_seed(noise)
+        trained, _ = learn(model, tokenizer, recipe, 1, 0, chats)
+        weights.append(list(trained.parameters()))
+    assert all(torch.equal(one, two) for one, two in zip(*weights, strict=True))
 
 
 def test_lora_melts_into_the_model(model, tokenizer, chats):
@@ -113,13 +119,13 @@ def test_a_pick_is_the_reply_with_the_most_likely_words(model, tokenizer, chats,
     monkeypatch.setattr("redress.train.has_short_floats", lambda: False)
     reader = Reader(model, tokenizer)
     for choice in choices(moments(chats), 5):
-        start = reader.tokens(before_step(choice.moment.turns, choice.moment.done))
+        start = reader.tokens(before_step(choice.question.turns, choice.question.done))
         means = []
         for reply in choice.replies:
             words = reader.tokens(reply)
             chances = model(torch.tensor([start + words])).logits[0].detach().log_softmax(-1)
             means.append(sum(float(chances[len(start) + k - 1, word]) for k, word in enumerate(words)) / len(words))
-        assert reader.pick([choice]) == [means.index(max(means))]
+        assert reader.pick([(choice.question, choice.replies)]) == [means.index(max(means))]
 
 
 def test_a_recipe_with_a_typo_is_refused(tmp_path):

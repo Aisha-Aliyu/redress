@@ -103,7 +103,8 @@ def exam(options) -> None:
         with open_packed(options) as packed:
             answers = [it for k in range(0, len(chats), packed.together) for it in examine(packed, chats[k : k + packed.together])]
     minutes = round((time.time() - begin) / 60, 1)
-    write(options.out, f"{options.name}-{options.share}", **about(options), minutes=minutes, answers=[astuple(it) for it in answers])
+    share = {"share": options.share, "shares": options.shares, "minutes": minutes}
+    write(options.out, f"{options.name}-{options.share}", **about(options), **share, answers=[astuple(it) for it in answers])
 
 
 def open_packed(options):
@@ -128,7 +129,7 @@ def talk(options) -> None:
             turns = [Turn("staff", [Step(text=GREETING)])]
             for line in customer["lines"]:
                 turns.append(Turn("customer", [Step(text=line)]))
-                turns.append(Turn("staff", packed.answer(Chat(0, customer["case"], []), turns)))
+                turns.append(Turn("staff", packed.answer(customer["case"], turns)))
             talks[name] = [{"who": turn.who, "steps": [plain(step) for step in turn.steps]} for turn in turns]
     write(options.out, f"{options.name}-talks", **talks)
 
@@ -145,19 +146,28 @@ def pick(options) -> None:
 
     model, tokenizer = open_model(options.who)
     asked = choices(moments(pupils(options)), options.number)
-    picked = Reader(model, tokenizer, instructions(load("train")) if options.prompt else None).pick(asked)
-    right = [(choice.moment.chat.id, place == choice.right) for choice, place in zip(asked, picked, strict=True)]
+    reader = Reader(model, tokenizer, instructions(load("train")) if options.prompt else None)
+    picked = reader.pick([(choice.question, choice.replies) for choice in asked])
+    right = [(choice.question.chat, place == choice.right) for choice, place in zip(asked, picked, strict=True)]
     write(options.out, f"{options.name}-pick", **about(options), reply=score(right))
 
 
 def report(options) -> None:
     """Puts the answers of all computers together and grades them."""
+    unfinished = []
     for name in sorted({path.stem.rpartition("-")[0] for path in options.answers.glob("*-[0-9]*.json")}):
         shares = [json.loads(path.read_text()) for path in sorted(options.answers.glob(f"{name}-[0-9]*.json"))]
+        # Without the answers of one computer, this would look like a whole exam with other grades.
+        there = {share.pop("share") for share in shares}
+        if any(there != set(range(share.pop("shares"))) for share in shares):
+            unfinished.append(name)
+            continue
         answers = [Answer(*row) for share in shares for row in share.pop("answers")]
         minutes = round(sum(share.pop("minutes") for share in shares), 1)
         chats = len({answer.chat for answer in answers})
         write(options.out, name, **shares[0], minutes=minutes, chats=chats, exam=grade(answers))
+    if unfinished:
+        raise SystemExit(f"Some computers didn't hand in their part of the exam for {', '.join(unfinished)}.")
 
 
 def publish(options) -> None:

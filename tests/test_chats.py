@@ -85,6 +85,18 @@ def test_the_new_names_of_the_exam_never_come_up_in_training():
     assert not {name.split()[1] for name in seen} & {name.split()[1] for name in unseen}
 
 
+def test_the_loaded_chats_of_the_exam_have_other_names_than_the_training():
+    def names(part: str) -> set[str]:
+        steps = [step for chat in load(part, renamed=1.0) for turn in chat.turns for step in turn.steps]
+        words = {word for step in steps if step.tool == "pull-up-account" for it in step.details for word in it.split()}
+        return words & {*FIRST_NAMES, *LAST_NAMES}
+
+    seen = names("train")
+    for part in ("dev", "test"):
+        assert len(names(part)) > 20
+        assert not names(part) & seen
+
+
 def test_what_only_the_computer_can_know_becomes_a_gap():
     assert leave_gaps("Your code is 7X4KD, enjoy!", {"promo-code"}) == "Your code is {code}, enjoy!"
     assert leave_gaps("The new password is k2x9s0dn3ab", {"make-password"}) == "The new password is {password}"
