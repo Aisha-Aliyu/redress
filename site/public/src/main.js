@@ -1,7 +1,7 @@
 import { CUSTOMERS } from "./desk/customers.js";
 import { Shop } from "./desk/shop.js";
 import { answer } from "./desk/staff.js";
-import { GREETING } from "./desk/text.js";
+import { clean, GREETING } from "./desk/text.js";
 import { MODEL } from "./facts.js";
 import { TALKS } from "./talks.js";
 import { drawLines } from "./ui/lines.js";
@@ -234,7 +234,7 @@ find("again").addEventListener("click", () => {
 });
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const text = words.value.replace(/\s+/g, " ").trim();
+  const text = clean(words.value);
   if (text) send(text);
 });
 

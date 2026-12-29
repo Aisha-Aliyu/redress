@@ -15,6 +15,18 @@ export const GREETING = "Hello, how can I help you today?";
 
 const ROLES = { customer: "user", staff: "assistant" };
 
+/**
+ * What a customer wrote, as the model may read it. Without this, somebody could write the end of
+ * their own turn and then go on in the name of the staff.
+ * @param {string} words
+ */
+export function clean(words) {
+  return words
+    .replace(/<\|.*?\|>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** @param {Step} step */
 export function lineOf(step) {
   if ("text" in step) return step.text;
