@@ -4,8 +4,6 @@
 !.env.example
 *.pem
 *.key
-kaggle.json
-access_token
 
 # Python
 .venv/
@@ -24,6 +22,7 @@ downloaded/
 
 # Node
 node_modules/
+site/dist/
 
 # Logs, editors, macOS, Vercel
 *.log

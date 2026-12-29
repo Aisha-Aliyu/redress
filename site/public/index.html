@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Redress: a tiny language model that works a support desk</title>
+    <meta name="description" content="A language model with 135 million weights, trained on 8,021 support chats. It answers customers and uses a shop's tools, in your browser and without a server." />
+    <link rel="canonical" href="{{site}}/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Redress" />
+    <meta property="og:url" content="{{site}}/" />
+    <meta property="og:title" content="Redress: a support desk that fits in your pocket" />
+    <meta property="og:description" content="A tiny language model that learned to work the support desk of a clothes shop. Talk to it in your browser." />
+    <meta property="og:image" content="{{site}}/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Redress, a support desk that fits in your pocket. A blue polo shirt hangs on a rail, with a phone in its chest pocket." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#11141b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/src/main.js"></script>
+    <script src="/visits.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Redress",
+        "url": "{{site}}/",
+        "description": "A tiny language model that works the support desk of a clothes shop, in your browser.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "WebAssembly",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": {
+          "@type": "Person",
+          "name": "Aisha Aliyu",
+          "url": "https://github.com/Aisha-Aliyu"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="hero">
+      <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <nav aria-label="Main">
+        <a class="logo" href="/"><span>Redress</span></a>
+        <ul>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#training">Training</a></li>
+          <li><a href="https://github.com/Aisha-Aliyu/redress">GitHub</a></li>
+        </ul>
+      </nav>
+      <div class="intro">
+        <h1>A support desk that fits in your pocket</h1>
+        <p>
+          Redress is a language model with 135 million weights. I trained it on 8,021 support chats of a clothes shop.
+          It answers customers, uses the shop's tools and runs on your own phone or computer.
+        </p>
+        <button type="button" class="big" data-open>Talk to it</button>
+      </div>
+      <!-- A polo shirt with a support desk in its pocket. -->
+      <div class="rail">
+        <svg class="shirt" viewBox="0 -34 400 440" aria-hidden="true">
+          <path class="hook" d="M200 52V22c0-8 13-9 13-22a13 13 0 0 0-26-1" />
+          <path fill="#0b0d12" d="M150 54c14-16 86-16 100 0-8 34-92 34-100 0Z" />
+          <path fill="#1c44ca" d="M148 58c-28 8-52 16-70 28-22 18-44 64-60 110l60 26c6-22 14-38 22-52 4 70 2 150-4 222 34 10 174 10 208 0-6-72-8-152-4-222 8 14 16 30 22 52l60-26c-16-46-38-92-60-110-18-12-42-20-70-28-14 24-90 24-104 0Z" />
+          <g fill="#0b1f6b" opacity="0.3">
+            <path d="M100 170c14 26 20 60 14 104-3-34-6-70-14-104ZM300 170c-14 26-20 60-14 104 3-34 6-70 14-104Z" />
+            <path d="M130 397c2-44 12-74 30-100-10 34-14 66-13 102ZM272 397c0-46-10-80-28-108 18 24 40 62 44 106Z" />
+            <path d="M78 86c12 26 18 54 22 84 2-36-4-66-22-84ZM322 86c-12 26-18 54-22 84-2-36 4-66 22-84Z" />
+          </g>
+          <g fill="#fff" opacity="0.09">
+            <path d="M138 62c-26 8-44 14-58 24 20 10 34 34 40 62 6-34 10-62 18-86ZM128 190c10 60 10 120 2 196-6-60-10-130-2-196Z" />
+            <path d="M262 62c26 8 44 14 58 24-14 4-24 18-30 40-8-24-16-44-28-64Z" />
+          </g>
+          <g fill="#11141b">
+            <path d="M18 196l60 26 5-17-59-26ZM382 196l-60 26-5-17 59-26Z" />
+            <path d="M190 96h20v88a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4Z" />
+            <path d="M151 48c-12 8-18 22-16 38l34 38c8-11 19-20 31-25-23-9-41-27-49-51ZM249 48c12 8 18 22 16 38l-34 38c-8-11-19-20-31-25 23-9 41-27 49-51Z" />
+          </g>
+          <g class="fine">
+            <path d="M155 57c-10 7-14 17-13 27l27 31M245 57c10 7 14 17 13 27l-27 31M194 104v78M206 104v78M100 384c40 8 160 8 200 0" />
+          </g>
+          <g fill="#5b7cf0" stroke="#dfe6ff" stroke-width="1.2">
+            <circle cx="200" cy="118" r="4.4" /><circle cx="200" cy="143" r="4.4" /><circle cx="200" cy="168" r="4.4" />
+          </g>
+          <!-- Whatever is below the edge of the pocket is inside of it. -->
+          <clipPath id="edge"><path d="M220 60h80v87h-80z" /></clipPath>
+          <g clip-path="url(#edge)">
+            <g class="phone">
+              <rect x="236" y="98" width="42" height="78" rx="8" fill="#11141b" stroke="#444b5d" stroke-width="1.5" />
+              <rect x="240" y="103" width="34" height="68" rx="4.5" fill="#eef1fb" />
+              <rect x="252" y="108" width="19" height="9" rx="4" fill="#1c44ca" />
+              <rect x="243" y="121" width="22" height="9" rx="4" fill="#fff" />
+              <rect x="254" y="134" width="17" height="9" rx="4" fill="#1c44ca" />
+            </g>
+          </g>
+          <path fill="#2551e0" d="M224 146h66v54a5 5 0 0 1-3 4l-27 13a6 6 0 0 1-6 0l-27-13a5 5 0 0 1-3-4Z" />
+          <path class="edge" d="M224 146h66" />
+          <path class="seam" d="M229 152h56M229 152v47l28 13 28-13v-47" />
+          <g class="bubble">
+            <path fill="#fff" d="M296 58h46a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12h-36l-14 10 3-13a12 12 0 0 1-11-12V70a12 12 0 0 1 12-12Z" />
+            <circle cx="306" cy="77" r="4" /><circle cx="319" cy="77" r="4" /><circle cx="332" cy="77" r="4" />
+          </g>
+        </svg>
+      </div>
+
+      <section class="desk" id="desk" aria-labelledby="desk-title">
+        <div class="window">
+          <h2 id="desk-title" class="hidden">Support chat</h2>
+          <fieldset class="people">
+            <legend>You are the customer. What went wrong?</legend>
+            <div id="people"></div>
+          </fieldset>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Somebody without a mouse has to be able to scroll. -->
+          <ol class="talk" id="talk" tabindex="0" aria-label="Chat" aria-live="off">
+            <li class="bone staff"></li>
+            <li class="bone customer"></li>
+            <li class="bone staff"></li>
+            <li class="bone slip"></li>
+            <li class="bone customer"></li>
+            <li class="bone staff"></li>
+          </ol>
+        </div>
+        <div class="pocket">
+          <svg class="cloth" id="cloth" aria-hidden="true">
+            <mask id="needle"><path pathLength="1" /></mask>
+            <path class="fabric" />
+            <g mask="url(#needle)"><path class="thread" /><path class="thread" /></g>
+          </svg>
+          <div class="start" id="start">
+            <button type="button" class="big" data-open>Talk to it yourself</button>
+            <p id="size">Loads 145 MB once. After that, nothing you write leaves this device.</p>
+            <button type="button" class="plain" id="again">Show all</button>
+          </div>
+          <div class="zip" id="zip" role="progressbar" aria-label="Loading the model" aria-valuemin="0" aria-valuemax="100" hidden>
+            <div class="teeth"><span></span></div>
+            <p id="loaded"></p>
+          </div>
+          <form id="write" hidden>
+            <fieldset>
+              <legend class="hidden">Your details. Tap one to write it.</legend>
+              <div class="details" id="details"></div>
+            </fieldset>
+            <div class="line">
+              <label class="hidden" for="words">Your message</label>
+              <input id="words" name="words" autocomplete="off" maxlength="300" placeholder="Write to the support desk" />
+              <button type="submit" class="big" id="send">Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </header>
+
+    <main id="main">
+      <section id="change" aria-labelledby="change-title">
+        <h2 id="change-title">What the training changed</h2>
+        <p class="lead">
+          The same small model talks to the same customer twice. Before the training it had never seen this shop, so I
+          gave it the handbook, a list of all tools and a whole example chat to read first. After the training it only
+          got one sentence.
+        </p>
+        <!-- On a phone, one chat is shown at a time. -->
+        <fieldset class="flip">
+          <legend class="hidden">Which chat do you want to see?</legend>
+          <label><input type="radio" name="time" value="before" checked />Before</label>
+          <label><input type="radio" name="time" value="after" />After</label>
+        </fieldset>
+        <div class="versus" data-watch>
+          <div class="card before">
+            <h3>Before</h3>
+            <ol class="lines" id="before">
+              <li class="bone"></li><li class="bone"></li><li class="bone"></li><li class="bone"></li><li class="bone"></li>
+            </ol>
+          </div>
+          <div class="card after">
+            <h3>After</h3>
+            <ol class="lines" id="after">
+              <li class="bone"></li><li class="bone"></li><li class="bone"></li><li class="bone"></li><li class="bone"></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" aria-labelledby="results-title">
+        <h2 id="results-title">The exam</h2>
+        <p class="lead">
+          I kept 1,001 chats away from the training. At every point where the real staff did something, each candidate
+          had to say what comes next.
+        </p>
+        <table class="exam" data-watch>
+          <caption class="hidden">Share of right answers, and the range in which the truth lies in 95 of 100 cases</caption>
+          <!-- exam -->
+          <tbody>
+            <tr><th class="title" scope="rowgroup" colspan="3">Picks the right tool, with the right details</th></tr>
+            <tr>
+              <th scope="row">Before the training, with instructions</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="27.8%" height="24" rx="9" /><line class="stitch" x1="9" x2="26.4%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>28%</strong> <small>24% to 31%</small></td>
+            </tr>
+            <tr>
+              <th scope="row">Classifier and rules, no language model</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="47.4%" height="24" rx="9" /><line class="stitch" x1="9" x2="46.0%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>47%</strong> <small>45% to 50%</small></td>
+            </tr>
+            <tr class="huge">
+              <th scope="row">Qwen3-8B with instructions, 60 times as big</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="73.2%" height="24" rx="9" /><line class="stitch" x1="9" x2="71.8%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>73%</strong> <small>69% to 78%</small></td>
+            </tr>
+            <tr class="mine">
+              <th scope="row">Redress</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="76.4%" height="24" rx="9" /><line class="stitch" x1="9" x2="75.0%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>76%</strong> <small>74% to 78%</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr><th class="title" scope="rowgroup" colspan="3">Picks the right tool, whatever the details</th></tr>
+            <tr>
+              <th scope="row">Before the training, with instructions</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="46.5%" height="24" rx="9" /><line class="stitch" x1="9" x2="45.1%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>46%</strong> <small>42% to 50%</small></td>
+            </tr>
+            <tr>
+              <th scope="row">Classifier and rules, no language model</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="86.8%" height="24" rx="9" /><line class="stitch" x1="9" x2="85.4%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>87%</strong> <small>85% to 88%</small></td>
+            </tr>
+            <tr class="huge">
+              <th scope="row">Qwen3-8B with instructions, 60 times as big</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="81.2%" height="24" rx="9" /><line class="stitch" x1="9" x2="79.8%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>81%</strong> <small>77% to 85%</small></td>
+            </tr>
+            <tr class="mine">
+              <th scope="row">Redress</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="86.1%" height="24" rx="9" /><line class="stitch" x1="9" x2="84.7%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>86%</strong> <small>84% to 88%</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr><th class="title" scope="rowgroup" colspan="3">Knows whether to talk, wait or use a tool</th></tr>
+            <tr>
+              <th scope="row">Before the training, with instructions</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="60.0%" height="24" rx="9" /><line class="stitch" x1="9" x2="58.6%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>60%</strong> <small>58% to 62%</small></td>
+            </tr>
+            <tr>
+              <th scope="row">Classifier and rules, no language model</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="76.9%" height="24" rx="9" /><line class="stitch" x1="9" x2="75.5%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>77%</strong> <small>76% to 78%</small></td>
+            </tr>
+            <tr class="huge">
+              <th scope="row">Qwen3-8B with instructions, 60 times as big</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="63.3%" height="24" rx="9" /><line class="stitch" x1="9" x2="61.9%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>63%</strong> <small>61% to 65%</small></td>
+            </tr>
+            <tr class="mine">
+              <th scope="row">Redress</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="77.4%" height="24" rx="9" /><line class="stitch" x1="9" x2="76.0%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>77%</strong> <small>77% to 78%</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr><th class="title" scope="rowgroup" colspan="3">Finds the real reply among twenty</th></tr>
+            <tr>
+              <th scope="row">Before the training, with instructions</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="9.5%" height="24" rx="9" /><line class="stitch" x1="9" x2="8.1%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>10%</strong> <small>6% to 14%</small></td>
+            </tr>
+            <tr class="mine">
+              <th scope="row">Redress</th>
+              <td><svg aria-hidden="true" height="24"><g class="strap"><rect class="bar" width="32.0%" height="24" rx="9" /><line class="stitch" x1="9" x2="30.6%" y1="12" y2="12" /></g></svg></td>
+              <td><strong>32%</strong> <small>28% to 36%</small></td>
+            </tr>
+          </tbody>
+          <!-- /exam -->
+        </table>
+        <p class="note">
+          The two models that only got instructions are slow on an ordinary computer, so they answered for 200 of the
+          chats. The small numbers show the range in which the truth lies in 95 of 100 cases.
+        </p>
+      </section>
+
+      <section id="training" class="band" aria-labelledby="training-title">
+        <h2 id="training-title">Ten computers, no graphics card</h2>
+        <p class="lead">
+          I couldn't get a graphics card, so I split the chats between ten of GitHub's free computers. Each one trained
+          its own copy of the model on its own tenth of the chats. After every round I averaged the ten copies into one,
+          and all ten went on from there. The method is called local SGD.
+        </p>
+        <figure class="threads" data-watch>
+          <img src="/threads.svg" width="1120" height="440" loading="lazy" alt="Ten lines that fall quickly at first and then slowly. After each of four rounds they meet in one point." />
+          <ol aria-hidden="true">
+            <li>Round 1</li>
+            <li>Round 2</li>
+            <li>Round 3</li>
+            <li>Round 4</li>
+          </ol>
+          <figcaption>
+            Each thread is one computer. The lower it runs, the less it was surprised by what the real staff did next.
+            At each knot, ten models became one. All of it took two hours, where one of these computers alone would
+            have needed almost ten.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What it gets wrong</h2>
+        <p class="lead">About one in four tool calls in the exam is wrong. These things went wrong when I talked to it myself.</p>
+        <ul class="tags" data-watch>
+          <li>
+            <h3>It expects an answer</h3>
+            <p>
+              When it asked where a parcel was and got a membership level instead, it wrote down "silver" as the place
+              of the parcel.
+            </p>
+          </li>
+          <li>
+            <h3>It asks twice</h3>
+            <p>Tell it your name in your first message, and it asks for your name.</p>
+          </li>
+          <li>
+            <h3>It makes things up</h3>
+            <p>
+              A customer didn't give an email address, so it tried one of its own. The shop's code didn't find it and
+              stopped the check.
+            </p>
+          </li>
+          <li>
+            <h3>It mistypes long IDs</h3>
+            <p>Names and order numbers mostly come out right. An ID like ppupcxlmu0 sometimes gets a letter too many.</p>
+          </li>
+          <li>
+            <h3>It can't see the screen</h3>
+            <p>
+              The chats that it learned from don't show what the shop's computer said. So it can say that all is fine
+              while the receipt says "Stopped".
+            </p>
+          </li>
+          <li>
+            <h3>It only knows this shop</h3>
+            <p>Ask it for the capital of France, and it asks for your name. It only speaks English.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="questions" aria-labelledby="questions-title">
+        <h2 id="questions-title">Questions</h2>
+        <div class="asked">
+          <details>
+            <summary>Is this ChatGPT?</summary>
+            <p>
+              No. It is a model of its own, and a very small one. It started as SmolLM2, a free model by Hugging Face with
+              135 million weights. Then I trained all of them on support chats. No company's service is behind it, and
+              there is no key and no bill.
+            </p>
+          </details>
+          <details>
+            <summary>Does anybody see what I write?</summary>
+            <p>
+              No. Your browser loads the model once and then runs it on your own phone or computer. You can switch off
+              your internet connection and go on chatting.
+            </p>
+          </details>
+          <details>
+            <summary>Where do the chats come from?</summary>
+            <p>
+              From the Action-Based Conversations Dataset, which ASAPP Research gives away for free. For 10,000 chats, one
+              person played a customer and another one the staff, who had a handbook to follow. So they aren't chats of a
+              real shop, and the ten customers in them don't exist.
+            </p>
+          </details>
+          <details>
+            <summary>Can somebody trick it into sending money?</summary>
+            <p>
+              They can trick the model, but not the shop. The model only suggests a tool. Ordinary code then checks every
+              suggestion: no refund before two of the customer's details fit, and never more than they paid. Try it. The
+              receipt shows what was stopped.
+            </p>
+          </details>
+          <details>
+            <summary>Why is such a small model enough?</summary>
+            <p>
+              Because the job is small. A big model knows history, chemistry and forty languages, and a support desk needs
+              none of that. It needs 21 tools and the right details, and a small model can learn those from examples.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Made by <a href="https://github.com/Aisha-Aliyu">Aisha Aliyu</a></p>
+      <ul>
+        <li><a href="https://github.com/Aisha-Aliyu/redress/blob/main/docs/decisions.md">Decisions</a></li>
+        <li><a href="/privacy">Privacy and terms</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

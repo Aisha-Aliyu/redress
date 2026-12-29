@@ -1,0 +1,225 @@
+{
+  "greeting": "Hello, how can I help you today?",
+  "prompts": [
+    {
+      "turns": [
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "Hi!"
+            },
+            {
+              "text": "My jeans are too small."
+            }
+          ]
+        }
+      ],
+      "done": [],
+      "text": "<|im_start|>system\nYou work at the support desk of Redress, a clothes shop.<|im_end|>\n<|im_start|>user\nHi!\nMy jeans are too small.<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "turns": [
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "Hi!"
+            },
+            {
+              "text": "My jeans are too small."
+            }
+          ]
+        },
+        {
+          "who": "staff",
+          "steps": [
+            {
+              "text": "Sorry to hear that. May I have your name?"
+            }
+          ]
+        },
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "Ada Obi"
+            }
+          ]
+        }
+      ],
+      "done": [
+        {
+          "tool": "verify-identity",
+          "details": [
+            "ada obi",
+            "x1",
+            "1 Main St, Lagos, NY 10001"
+          ]
+        }
+      ],
+      "text": "<|im_start|>system\nYou work at the support desk of Redress, a clothes shop.<|im_end|>\n<|im_start|>user\nHi!\nMy jeans are too small.<|im_end|>\n<|im_start|>assistant\nSorry to hear that. May I have your name?<|im_end|>\n<|im_start|>user\nAda Obi<|im_end|>\n<|im_start|>assistant\n> verify-identity: ada obi; x1; 1 Main St, Lagos, NY 10001\n"
+    },
+    {
+      "turns": [
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "Hi!"
+            },
+            {
+              "text": "My jeans are too small."
+            }
+          ]
+        },
+        {
+          "who": "staff",
+          "steps": [
+            {
+              "text": "Sorry to hear that. May I have your name?"
+            }
+          ]
+        },
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "Ada Obi"
+            }
+          ]
+        },
+        {
+          "who": "staff",
+          "steps": [
+            {
+              "tool": "pull-up-account",
+              "details": [
+                "ada obi"
+              ]
+            },
+            {
+              "text": "Thank you, Ada."
+            },
+            {
+              "tool": "ask-the-oracle",
+              "details": []
+            }
+          ]
+        },
+        {
+          "who": "customer",
+          "steps": [
+            {
+              "text": "I paid $49."
+            }
+          ]
+        }
+      ],
+      "done": [
+        {
+          "tool": "verify-identity",
+          "details": [
+            "ada obi",
+            "x1",
+            "1 Main St, Lagos, NY 10001"
+          ]
+        },
+        {
+          "text": "Let me see."
+        }
+      ],
+      "text": "<|im_start|>system\nYou work at the support desk of Redress, a clothes shop.<|im_end|>\n<|im_start|>user\nHi!\nMy jeans are too small.<|im_end|>\n<|im_start|>assistant\nSorry to hear that. May I have your name?<|im_end|>\n<|im_start|>user\nAda Obi<|im_end|>\n<|im_start|>assistant\n> pull-up-account: ada obi\nThank you, Ada.\n> ask-the-oracle<|im_end|>\n<|im_start|>user\nI paid $49.<|im_end|>\n<|im_start|>assistant\n> verify-identity: ada obi; x1; 1 Main St, Lagos, NY 10001\nLet me see.\n"
+    }
+  ],
+  "lines": [
+    {
+      "line": "> offer-refund: $49.",
+      "step": {
+        "tool": "offer-refund",
+        "details": [
+          "49"
+        ]
+      }
+    },
+    {
+      "line": ">promo-code",
+      "step": {
+        "tool": "promo-code",
+        "details": []
+      }
+    },
+    {
+      "line": "> verify-identity: Ada Obi; x1; ",
+      "step": {
+        "tool": "verify-identity",
+        "details": [
+          "ada obi",
+          "x1"
+        ]
+      }
+    },
+    {
+      "line": "> Enter-Details: 1 Main St,  Lagos",
+      "step": {
+        "tool": "enter-details",
+        "details": [
+          "1 main st, lagos"
+        ]
+      }
+    },
+    {
+      "line": "I can offer you a refund: $49",
+      "step": {
+        "text": "I can offer you a refund: $49"
+      }
+    },
+    {
+      "line": " Hello there!<|im_end|>\n<|im_start|>user",
+      "step": {
+        "text": "Hello there!"
+      }
+    },
+    {
+      "line": "> shipping-status: In  Transit\nThank you",
+      "step": {
+        "tool": "shipping-status",
+        "details": [
+          "in transit"
+        ]
+      }
+    }
+  ],
+  "plans": [
+    {
+      "tool": 0.6,
+      "wait": 0.1,
+      "plan": "tool"
+    },
+    {
+      "tool": 0.1,
+      "wait": 0.6,
+      "plan": "wait"
+    },
+    {
+      "tool": 0.3,
+      "wait": 0.2,
+      "plan": "say"
+    },
+    {
+      "tool": 0.4,
+      "wait": 0.05,
+      "plan": "say"
+    },
+    {
+      "tool": 0.0,
+      "wait": 0.0,
+      "plan": "say"
+    },
+    {
+      "tool": 0.5,
+      "wait": 0.5,
+      "plan": "tool"
+    }
+  ]
+}
