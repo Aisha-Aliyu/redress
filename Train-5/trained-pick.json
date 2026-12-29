@@ -1,0 +1,12 @@
+{
+ "who": "model",
+ "prompt": false,
+ "part": "dev",
+ "new_names": false,
+ "reply": {
+  "right": 0.302,
+  "low": 0.26272912423625255,
+  "high": 0.341948310139165,
+  "number": 500
+ }
+}
