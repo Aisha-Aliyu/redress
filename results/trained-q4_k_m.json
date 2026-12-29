@@ -7,9 +7,9 @@
  "chats": 1001,
  "exam": {
   "exact": {
-   "right": 0.7535667963683528,
-   "low": 0.7347924042484711,
-   "high": 0.7730199613650998,
+   "right": 0.7542153047989624,
+   "low": 0.7354361120051497,
+   "high": 0.773482428115016,
    "number": 3084
   },
   "tool": {
@@ -97,7 +97,7 @@
     73
    ],
    "offer-refund": [
-    44,
+    46,
     73
    ],
    "try-again": [
@@ -3366,11 +3366,6 @@
     "> record-reason: credit card"
    ],
    [
-    4961,
-    "> offer-refund: 59",
-    "> offer-refund: 59.00"
-   ],
-   [
     961,
     "> shipping-status: order received",
     "> pull-up-account: chloe zhang"
@@ -3494,11 +3489,6 @@
     1064,
     "> enter-details: abcde12345",
     "> offer-refund"
-   ],
-   [
-    1064,
-    "> offer-refund: 64.00",
-    "> offer-refund: 64"
    ],
    [
     1064,

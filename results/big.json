@@ -7,9 +7,9 @@
  "chats": 200,
  "exam": {
   "exact": {
-   "right": 0.7315541601255887,
-   "low": 0.6859756097560976,
-   "high": 0.7765625,
+   "right": 0.7331240188383046,
+   "low": 0.690251572327044,
+   "high": 0.7766830870279147,
    "number": 637
   },
   "tool": {
@@ -89,7 +89,7 @@
     18
    ],
    "offer-refund": [
-    13,
+    14,
     18
    ],
    "shipping-status": [
@@ -534,11 +534,6 @@
     1064,
     "> enter-details: abcde12345",
     "> record-reason: credit card"
-   ],
-   [
-    1064,
-    "> offer-refund: 64.00",
-    "> offer-refund: 64"
    ],
    [
     1064,

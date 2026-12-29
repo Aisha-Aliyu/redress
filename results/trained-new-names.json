@@ -7,9 +7,9 @@
  "chats": 1001,
  "exam": {
   "exact": {
-   "right": 0.708171206225681,
-   "low": 0.6886945254292193,
-   "high": 0.7291173486641866,
+   "right": 0.7088197146562906,
+   "low": 0.6893172165958837,
+   "high": 0.7295350360183366,
    "number": 3084
   },
   "tool": {
@@ -97,7 +97,7 @@
     73
    ],
    "offer-refund": [
-    47,
+    49,
     73
    ],
    "try-again": [
@@ -3986,11 +3986,6 @@
     "> record-reason: credit card"
    ],
    [
-    4961,
-    "> offer-refund: 59",
-    "> offer-refund: 59.00"
-   ],
-   [
     961,
     "> shipping-status: order received",
     "> pull-up-account: kamal okafor"
@@ -4109,11 +4104,6 @@
     1064,
     "> enter-details: abcde12345",
     "> offer-refund"
-   ],
-   [
-    1064,
-    "> offer-refund: 64.00",
-    "> offer-refund: 64"
    ],
    [
     1064,
