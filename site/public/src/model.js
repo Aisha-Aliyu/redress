@@ -20,6 +20,8 @@ async function download({ address, bytes }, onProgress) {
   const cache = await globalThis.caches?.open("redress").catch(() => undefined);
   const known = await cache?.match(address);
   if (known !== undefined) return known.blob();
+  // An older version of the model would only take up space.
+  for (const { url } of (await cache?.keys()) ?? []) await cache?.delete(url);
   /** @type {BlobPart[]} */
   const parts = [];
   let loaded = 0;

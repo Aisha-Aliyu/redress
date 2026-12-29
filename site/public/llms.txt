@@ -12,5 +12,6 @@ Redress started as SmolLM2-135M-Instruct by Hugging Face. Aisha Aliyu trained al
 ## Source
 
 - [Code, training and tests](https://github.com/Aisha-Aliyu/redress)
+- [Model](https://huggingface.co/Humsy/redress): the trained weights, in three sizes, with a description of the text format
 - [Decisions](https://github.com/Aisha-Aliyu/redress/blob/main/docs/decisions.md): why it was built this way, and what each choice costs
 - [Results](https://github.com/Aisha-Aliyu/redress/tree/main/results): every number on the website, with all mistakes that the model made

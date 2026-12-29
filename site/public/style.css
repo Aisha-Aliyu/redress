@@ -1075,7 +1075,8 @@ footer {
 }
 footer ul {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
 }
 footer a {
   text-decoration-color: #6f8cf5;

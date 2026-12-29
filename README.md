@@ -4,7 +4,7 @@
 
 Redress is a small language model that learned one job: the support desk of a clothes shop. It answers customers, asks for what it needs, and uses the shop's 21 tools with the right details. It has 135 million weights, so it runs in the browser on a phone, without a server.
 
-Talk to it: [talk-to-redress.vercel.app](https://talk-to-redress.vercel.app)
+Talk to it: [talk-to-redress.vercel.app](https://talk-to-redress.vercel.app). The model itself is on [Hugging Face](https://huggingface.co/Humsy/redress).
 
 To redress something means to put it right, and that is what a support desk is for.
 
