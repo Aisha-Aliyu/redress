@@ -1,59 +1,18 @@
 // Loads the model and runs it on the visitor's own device, with llama.cpp compiled for the browser.
 
 import { beforeStep, END, GREETING, MARK } from "./desk/text.js";
+import { download } from "./download.js";
 
 /** @typedef {import("./desk/staff.js").Model} Model */
 
 const FOLDER = "/vendor/wllama";
-const TRIES = 6;
 
 // The library talks a lot. Errors still arrive as exceptions.
 const silent = { debug() {}, log() {}, warn() {}, error() {} };
 
 /**
- * Downloads the model, or takes it from the browser's cache if it was here before.
  * @param {{ address: string, bytes: number }} file
  * @param {(loaded: number) => void} onProgress
- */
-async function download({ address, bytes }, onProgress) {
-  // Some private windows have no cache. Then the file has to come again next time.
-  const cache = await globalThis.caches?.open("redress").catch(() => undefined);
-  const known = await cache?.match(address);
-  if (known !== undefined) return known.blob();
-  // An older version of the model would only take up space.
-  for (const { url } of (await cache?.keys()) ?? []) await cache?.delete(url);
-  /** @type {BlobPart[]} */
-  const parts = [];
-  let loaded = 0;
-  for (let tries = 1; loaded < bytes; tries += 1) {
-    try {
-      // After a lost connection, only the rest has to come.
-      const isRest = loaded > 0;
-      const answer = await fetch(address, isRest ? { headers: { Range: `bytes=${loaded}-` } } : {});
-      if (answer.status !== (isRest ? 206 : 200) || answer.body === null)
-        throw new Error(`The server answered with ${answer.status}.`);
-      const reader = answer.body.getReader();
-      for (let part = await reader.read(); !part.done; part = await reader.read()) {
-        parts.push(part.value);
-        loaded += part.value.length;
-        onProgress(loaded);
-      }
-    } catch (error) {
-      if (tries === TRIES) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 1000 * tries));
-    }
-  }
-  if (loaded !== bytes) throw new Error(`The file has ${loaded} bytes instead of ${bytes}.`);
-  const model = new Blob(parts);
-  // Without room for it, the model still works.
-  await cache?.put(address, new Response(model)).catch(() => {});
-  return model;
-}
-
-/**
- * @param {{ address: string, bytes: number }} file
- * @param {(loaded: number) => void} onProgress
- * @returns {Promise<Model & { close: () => Promise<void> }>}
  */
 export async function openModel(file, onProgress) {
   const [{ Wllama }, model] = await Promise.all([
@@ -69,7 +28,21 @@ export async function openModel(file, onProgress) {
     },
     { logger: silent, suppressNativeLog: true },
   );
-  await wllama.loadModel([model], { n_ctx: 2048 });
+  try {
+    await wllama.loadModel([model], { n_ctx: 2048 });
+    return await prepare(wllama);
+  } catch (error) {
+    // It would keep its memory, and the next try needs as much again.
+    await wllama.exit().catch(() => {});
+    throw error;
+  }
+}
+
+/**
+ * @param {import("@wllama/wllama").Wllama} wllama
+ * @returns {Promise<Model>}
+ */
+async function prepare(wllama) {
   const [mark] = await wllama.tokenize(MARK);
   const [end] = await wllama.tokenize(END);
   const [lineBreak] = await wllama.tokenize("\n");
@@ -117,7 +90,5 @@ export async function openModel(file, onProgress) {
       }
       return text;
     },
-
-    close: () => wllama.exit(),
   };
 }
