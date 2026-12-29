@@ -34,6 +34,11 @@ jobs:
     defaults:
       run:
         working-directory: site
+    env:
+      # The second reporter puts every failed test on the pull request.
+      REPORTERS: >-
+        --test-reporter=spec --test-reporter-destination=stdout
+        --test-reporter=./test/notes.js --test-reporter-destination=stdout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +49,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: npm test
+      - run: NODE_OPTIONS="$REPORTERS" npm test
       # Uses the Chrome that is already on the runner.
-      - run: npm run test:browser
+      - run: NODE_OPTIONS="$REPORTERS" npm run test:browser
