@@ -27,6 +27,14 @@ jobs:
       - run: pipx install uv==0.13.17
       # GitHub's dependency graph does not read uv.lock yet, so this check does.
       - run: uv audit --locked --preview-features audit-command
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix site --ignore-scripts
+      - run: npm audit --prefix site
+      # Every package has to be the one that its authors published.
+      - run: npm audit signatures --prefix site
 
   secrets:
     name: Leaked secrets
