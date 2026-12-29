@@ -1,0 +1,58 @@
+name: Grade again
+
+# When a rule for the grades was wrong, nobody has to take the exam twice. This takes
+# the old answers from the two runs in grade.json and grades them with the new rules.
+on:
+  push:
+    branches: ["train**"]
+    paths: ["grade.json"]
+
+concurrency: grade
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    name: Old answers, new rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read # to get the answers from other runs
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: runs
+        run: jq --raw-output '"final=\(.final)", "rivals=\(.rivals)"' grade.json >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: answers-*
+          path: answers
+          merge-multiple: true
+          run-id: ${{ steps.runs.outputs.final }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: answers-*
+          path: answers
+          merge-multiple: true
+          run-id: ${{ steps.runs.outputs.rivals }}
+          github-token: ${{ github.token }}
+      - run: pipx install uv==0.13.17
+      - run: uv sync --locked --no-default-groups
+      - run: uv run --no-sync redress report --out new
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-grades
+          path: new
+          retention-days: 30
+
+  keep:
+    name: Keep the results
+    needs: grade
+    uses: ./.github/workflows/keep.yml
+    permissions:
+      actions: read
+      contents: write # for the branch with the results

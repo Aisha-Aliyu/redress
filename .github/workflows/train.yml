@@ -1,0 +1,90 @@
+name: Train
+
+# A new recipe on a branch that starts with "train" trains a model, on ten of
+# GitHub's free computers. None of them has a graphics card. The results end up on
+# the branch "runs".
+on:
+  push:
+    branches: ["train**"]
+    paths: ["recipe.json"]
+
+concurrency: train-${{ github.ref_name }}
+
+permissions:
+  contents: read
+
+jobs:
+  recipe:
+    name: Read the recipe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: recipe
+        run: echo "parts=$(jq --compact-output '[range(.parts)]' recipe.json)" >> "$GITHUB_OUTPUT"
+    outputs:
+      parts: ${{ steps.recipe.outputs.parts }}
+
+  round-1:
+    name: Round 1
+    needs: recipe
+    uses: ./.github/workflows/round.yml
+    with:
+      round: 1
+      parts: ${{ needs.recipe.outputs.parts }}
+
+  round-2:
+    name: Round 2
+    needs: [recipe, round-1]
+    uses: ./.github/workflows/round.yml
+    with:
+      round: 2
+      start: round-1
+      parts: ${{ needs.recipe.outputs.parts }}
+
+  round-3:
+    name: Round 3
+    needs: [recipe, round-2]
+    uses: ./.github/workflows/round.yml
+    with:
+      round: 3
+      start: round-2
+      parts: ${{ needs.recipe.outputs.parts }}
+
+  round-4:
+    name: Round 4
+    needs: [recipe, round-3]
+    uses: ./.github/workflows/round.yml
+    with:
+      round: 4
+      start: round-3
+      parts: ${{ needs.recipe.outputs.parts }}
+
+  shrink:
+    name: Small files
+    needs: round-4
+    uses: ./.github/workflows/shrink.yml
+    permissions:
+      actions: read
+      contents: read
+
+  exam:
+    name: Exam
+    needs: shrink
+    uses: ./.github/workflows/exam.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      part: dev
+
+  keep:
+    name: Keep the results
+    needs: [round-4, exam]
+    if: "!cancelled()"
+    uses: ./.github/workflows/keep.yml
+    permissions:
+      actions: read
+      contents: write # for the branch with the results

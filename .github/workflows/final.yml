@@ -1,0 +1,102 @@
+name: Final exam
+
+# The end of the training. The model from the run in final.json goes into a release
+# and takes the exam with the test chats.
+on:
+  push:
+    branches: ["train**"]
+    paths: ["final.json"]
+
+concurrency: final
+
+permissions:
+  contents: read
+
+jobs:
+  final:
+    name: Read which model is the final one
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: final
+        run: jq --raw-output '"run=\(.run)", "version=\(.version)"' final.json >> "$GITHUB_OUTPUT"
+      # Goes along with the results, so publish.yml can see which model they are from.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-final
+          path: final.json
+          retention-days: 30
+    outputs:
+      run: ${{ steps.final.outputs.run }}
+      version: ${{ steps.final.outputs.version }}
+
+  shrink:
+    name: Small files
+    needs: final
+    uses: ./.github/workflows/shrink.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      run: ${{ needs.final.outputs.run }}
+
+  exam:
+    name: Exam
+    needs: [final, shrink]
+    uses: ./.github/workflows/exam.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      part: test
+      run: ${{ needs.final.outputs.run }}
+
+  keep:
+    name: Keep the results
+    needs: [final, exam]
+    uses: ./.github/workflows/keep.yml
+    permissions:
+      actions: read
+      contents: write # for the branch with the results
+    with:
+      run: ${{ needs.final.outputs.run }}
+
+  release:
+    name: Release
+    needs: [final, shrink]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # for the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packed
+          path: packed
+      - name: Add the files of the model to a release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.final.outputs.version }}
+        run: |
+          mv packed/q8_0.gguf redress-q8-0.gguf
+          mv packed/q4_k_m.gguf redress-q4-k-m.gguf
+          sha256sum redress-*.gguf > sha256.txt
+          case $(gh release view "model-$VERSION" --json isDraft --jq .isDraft || echo missing) in
+            false)
+              # When the exam is given again, it has to be the same model.
+              gh release download "model-$VERSION" --pattern sha256.txt --dir old
+              cmp sha256.txt old/sha256.txt && exit
+              echo "::error::There is another model with version $VERSION. Please raise the version in final.json."
+              exit 1
+              ;;
+            true)
+              # The upload was cut off the last time.
+              gh release delete "model-$VERSION" --yes
+              ;;
+          esac
+          gh release create "model-$VERSION" redress-*.gguf sha256.txt --target "$GITHUB_SHA" --prerelease \
+            --title "The model, version $VERSION" --notes "The trained model for llama.cpp, in two sizes. The same files are on Hugging Face."

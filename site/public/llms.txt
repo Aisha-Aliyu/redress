@@ -1,0 +1,17 @@
+# Redress
+
+> A small language model that works the support desk of a clothes shop. It answers customers, asks for what it needs and uses the shop's 21 tools with the right details. It has 135 million weights and runs in the browser, on the visitor's own phone or computer.
+
+Redress started as SmolLM2-135M-Instruct by Hugging Face. Aisha Aliyu trained all of its weights on 8,021 support chats from the Action-Based Conversations Dataset by ASAPP Research, on ten free computers without a graphics card. The shop is made up, and so are its customers.
+
+## Pages
+
+- [Support desk]({{site}}/): talk to the model, and see how it did in the exam against a classifier and Qwen3-8B
+- [Privacy and terms]({{site}}/privacy): what the website stores and what other servers see
+
+## Source
+
+- [Code, training and tests](https://github.com/Aisha-Aliyu/redress)
+- [Model](https://huggingface.co/Humsy/redress): the trained weights, in three sizes, with a description of the text format
+- [Decisions](https://github.com/Aisha-Aliyu/redress/blob/main/docs/decisions.md): why it was built this way, and what each choice costs
+- [Results](https://github.com/Aisha-Aliyu/redress/tree/main/results): every number on the website, with all mistakes that the model made

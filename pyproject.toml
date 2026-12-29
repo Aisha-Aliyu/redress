@@ -1,0 +1,62 @@
+[project]
+name = "redress"
+version = "0.1.0"
+description = "A small language model that learned to work at a clothes shop's support desk."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aisha Aliyu" }]
+requires-python = ">=3.12"
+# Reading the chats and grading the exam needs no package at all. The other jobs
+# have their packages in the groups below.
+dependencies = []
+
+[project.scripts]
+redress = "redress.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Aisha-Aliyu/redress"
+
+[dependency-groups]
+train = [
+    "peft>=0.22.0",
+    "sentencepiece>=0.2.3",  # the script that converts models for llama.cpp wants it
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
+simple = ["scikit-learn>=1.10.0"]
+hub = ["huggingface-hub>=2.7.0"]
+dev = [
+    { include-group = "simple" },
+    { include-group = "train" },
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Never install a release younger than a week. Hijacked packages are usually
+# caught and pulled within days.
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "PT", "RUF", "S", "SIM", "UP", "W"]
+ignore = [
+    "S310", "S603", "S607",  # all addresses and commands are fixed ones
+    "S311",  # no secret comes from `random`
+    "S106",  # a token is a piece of text here, and never a password
+    "SIM905",  # a long list of names is easier to read as text
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # pytest checks with assert
+
+[tool.pytest]
+strict = true
+testpaths = ["tests"]

@@ -1,0 +1,12 @@
+{
+ "who": "HuggingFaceTB/SmolLM2-135M-Instruct",
+ "prompt": true,
+ "part": "test",
+ "new_names": false,
+ "reply": {
+  "right": 0.095,
+  "low": 0.058823529411764705,
+  "high": 0.14,
+  "number": 200
+ }
+}

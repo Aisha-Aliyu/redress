@@ -1,0 +1,35 @@
+{
+  "jeans": {
+    "case": "return_size",
+    "lines": [
+      "Hi! I bought a pair of jeans, but they are too small. I'd like to return them.",
+      "Aaliyah Okafor",
+      "aokafor21, aokafor21@email.com, 7284910035",
+      "gold",
+      "418 Lincoln Ave, Newark, CA 35691",
+      "By mail, please.",
+      "No, that's all. Thank you!"
+    ]
+  },
+  "password": {
+    "case": "recover_password",
+    "lines": [
+      "Hello, I forgot my password and can't get into my account.",
+      "Thabo Walker",
+      "twalker88",
+      "My PIN is 730164.",
+      "No, that's all. Thank you!"
+    ]
+  },
+  "parcel": {
+    "case": "status_delivery_time",
+    "lines": [
+      "My parcel never arrived. The website says it was delivered.",
+      "Mia Kowalski",
+      "mkowalski7, mkowalski7@email.com, 5562038174",
+      "It says delivered, but it isn't here.",
+      "93 Kennedy Street, La Fayette, MI 47590",
+      "No, that's all. Thank you!"
+    ]
+  }
+}

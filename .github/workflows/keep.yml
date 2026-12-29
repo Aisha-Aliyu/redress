@@ -1,0 +1,57 @@
+name: Keep the results
+
+# A job of its own, because it's the only one that may write to the repository.
+on:
+  workflow_call:
+    inputs:
+      run:
+        description: The run that has trained the model, if its rounds belong to these results
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  keep:
+    name: Branch "runs"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: result-*
+          path: found
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.run
+        with:
+          pattern: result-round-*
+          path: found
+          merge-multiple: true
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Add the results
+        env:
+          FOLDER: ${{ github.workflow }}-${{ github.run_number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          address="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          for pause in 5 10 20 40; do
+            rm -rf runs
+            git clone --quiet --depth=1 --branch runs "$address" runs || git init --quiet --initial-branch=runs runs
+            mkdir -p "runs/$FOLDER"
+            cp found/*.json "runs/$FOLDER/"
+            # Vercel hosts the website, and would put this branch online as well.
+            echo '{ "git": { "deploymentEnabled": false } }' > runs/vercel.json
+            git -C runs add .
+            git -C runs commit --quiet --message "$GITHUB_WORKFLOW, run $GITHUB_RUN_NUMBER"
+            git -C runs push --quiet "$address" runs && exit
+            # Another workflow was faster. Its results have to stay, so this starts over.
+            sleep "$pause"
+          done
+          exit 1
