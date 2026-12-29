@@ -61,6 +61,10 @@ function draw(letters, length) {
 /** @param {string} text */
 const plain = (text) => tidy(text).replace(/[\s,.()-]+/g, "");
 
+/** Money in whole cents, because dollars with a point don't add up exactly. @param {string} [amount] */
+const centsOf = (amount = "") =>
+  /^\d+(\.\d\d?)?$/.test(amount) ? Math.round(Number(amount) * 100) : 0;
+
 export class Shop {
   /** @param {Customer} customer */
   constructor(customer) {
@@ -68,7 +72,8 @@ export class Shop {
     // What the customer has got right so far. The same detail twice is still only one.
     /** @type {Set<string>} */
     this.proofs = new Set();
-    this.paid = 0;
+    // In cents.
+    this.refunded = 0;
     this.code = "";
     this.password = "";
   }
@@ -126,12 +131,13 @@ export class Shop {
         return this.isChecked ? yes("fits") : no("two details are needed");
       }
       case "offer-refund": {
-        const amount = Number(details[0]);
-        if (!(amount > 0)) return no("this isn't an amount");
+        const amount = centsOf(details[0]);
+        if (amount === 0) return no("this isn't an amount");
         if (!this.isChecked) return no("the customer hasn't been checked");
-        if (this.paid + amount > customer.price) return no(`the order was only $${customer.price}`);
-        this.paid += amount;
-        return yes(`$${amount} sent`);
+        if (this.refunded + amount > customer.price * 100)
+          return no(`the order was only $${customer.price}`);
+        this.refunded += amount;
+        return yes(`$${details[0]} sent`);
       }
       case "promo-code":
         this.code ||= draw(LETTERS, 5);

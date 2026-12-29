@@ -46,9 +46,15 @@ test("a name alone is not enough for a new password or another address", () => {
 });
 
 test("spaces and commas in an address make no difference", () => {
-  const shop = openShop();
-  const plain = address.toLowerCase().replaceAll(",", "");
-  assert.equal(shop.use("verify-identity", ["aaliyah okafor", plain]).ok, true);
+  for (const written of [
+    address.toLowerCase(),
+    address.replaceAll(",", ""),
+    address.replaceAll(", ", ","),
+    address.replaceAll(" ", "   "),
+  ]) {
+    const shop = openShop();
+    assert.equal(shop.use("verify-identity", ["aaliyah okafor", written]).ok, true, written);
+  }
 });
 
 test("no money goes out before somebody has checked the customer", () => {
@@ -68,10 +74,20 @@ test("nobody gets more back than they paid, not even in small pieces", () => {
   assert.equal(shop.use("offer-refund", ["0.01"]).ok, false);
 });
 
+test("cents add up exactly", () => {
+  const shop = openShop();
+  shop.use("validate-purchase", [username, email, order]);
+  // As ordinary numbers, these are a tiny bit more than the price.
+  const pieces = ["4.23", "55.84", "3.93"];
+  assert.ok(pieces.map(Number).reduce((sum, piece) => sum + piece) > price);
+  for (const piece of pieces) assert.equal(shop.use("offer-refund", [piece]).ok, true, piece);
+  assert.equal(shop.use("offer-refund", ["0.01"]).ok, false);
+});
+
 test("strange amounts are no amounts", () => {
   const shop = openShop();
   shop.use("validate-purchase", [username, email, order]);
-  for (const amount of ["", "-5", "0", "all of it", "NaN", "Infinity"])
+  for (const amount of ["", "-5", "0", "0.00", "0.001", "1e1", "all of it", "NaN", "Infinity"])
     assert.equal(shop.use("offer-refund", [amount]).ok, false, amount);
   assert.equal(shop.use("offer-refund", []).ok, false);
 });
