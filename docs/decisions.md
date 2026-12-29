@@ -30,7 +30,17 @@ The cost: with only four averages, every copy walks a bit on its own, and a grap
 
 LoRA trains a few small matrices next to the model and leaves the rest alone. It is the right choice when the model fills the memory, because the optimizer then only has to remember those few weights.
 
-Here the whole model with its optimizer needs two gigabytes, and the computers have 16. LoRA wouldn't save time either, because every token still has to go through all the layers and back. So Redress trains everything. `"rank": 32` in `recipe.json` switches to LoRA, if you want to compare.
+Here the whole model with its optimizer needs two gigabytes, and the computers have 16, so I could try both. The two trainings got the same chats, and the same 1,004 other chats for a practice exam:
+
+| | All weights | LoRA with rank 32 |
+| --- | --- | --- |
+| Surprise at the end, lower is better | 1.139 | 1.211 |
+| Right tool with the right details | 77% | 72% |
+| One round on the fastest computer | 6 minutes | 6 minutes |
+
+The gap is between three and five points in 95 of 100 cases, so it isn't luck. LoRA didn't save time either, because every token still has to go through all the layers and back. I only tried one setting, and a better one might close a part of the gap. `"rank": 32` in `recipe.json` switches to LoRA.
+
+Both results are on the branch [`runs`](https://github.com/Aisha-Aliyu/redress/tree/runs), in the folders `Train-3` and `Train-5`. The file of `Train-3` says 76%, because the exam still counted small typos in names as mistakes that day. The table grades both the same way.
 
 The cost: every version of the model is a complete file, where a LoRA version would be a few megabytes.
 
