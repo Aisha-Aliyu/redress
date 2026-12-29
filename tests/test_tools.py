@@ -31,6 +31,20 @@ def test_spaces_and_commas_make_no_difference():
     assert not is_same(a, Step(tool="enter-details", details=("2 main st lagos ny 10001",)))
 
 
+def test_an_amount_has_to_be_exact():
+    def refund(amount: str) -> Step:
+        return Step(tool="offer-refund", details=(amount,))
+
+    for same in ("49", "$49", "49.00", "49.0"):
+        assert is_same(refund("49"), refund(same)), same
+    for other in ("4.9", "-49", "49.50", "490", "0.49"):
+        assert not is_same(refund("49"), refund(other)), other
+    assert is_same(refund("1,049.5"), refund("1049.50"))
+    # A phone number isn't an amount.
+    phone = Step(tool="enter-details", details=("(977) 625-2661",))
+    assert is_same(phone, Step(tool="enter-details", details=("977-625-2661",)))
+
+
 def test_a_typo_in_an_option_is_no_mistake():
     assert is_same(Step(tool="membership", details=("silver",)), Step(tool="membership", details=("sliver",)))
     assert not is_same(Step(tool="membership", details=("silver",)), Step(tool="membership", details=("gold",)))

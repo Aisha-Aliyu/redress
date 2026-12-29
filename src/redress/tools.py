@@ -115,6 +115,15 @@ def tidy(detail: str, tool: str = "") -> str:
     return close[0] if close else detail
 
 
+def bare(detail: str) -> str:
+    """Only the letters and digits. In an amount, the minus and the cents count as well."""
+    amount = re.fullmatch(r"(-?\d+)(?:\.(\d*?)0*)?", detail.replace(",", ""))
+    if not amount:
+        return re.sub(r"[\s,.()\-]+", "", detail)
+    dollars, cents = amount.groups()
+    return f"{dollars}.{cents}" if cents else dollars
+
+
 def is_same(a: Step, b: Step) -> bool:
     """True if both use the same tool with the same details.
 
@@ -123,7 +132,7 @@ def is_same(a: Step, b: Step) -> bool:
     """
 
     def details(step: Step) -> list[str]:
-        plain = (re.sub(r"[\s,.()\-]+", "", tidy(detail, step.tool)) for detail in step.details)
+        plain = (bare(tidy(detail, step.tool)) for detail in step.details)
         return sorted(detail for detail in plain if detail not in ("", "n/a"))
 
     def is_alike(one: str, other: str) -> bool:
@@ -132,6 +141,6 @@ def is_same(a: Step, b: Step) -> bool:
         is_strict = any(letter.isdigit() for letter in one + other) or tidy(one, a.tool) in options
         return not is_strict and difflib.SequenceMatcher(None, one, other).ratio() > 0.9
 
-    options = {re.sub(r"[\s,.()\-]+", "", option) for option in TOOLS.get(a.tool, ("", "", ()))[2]}
+    options = {bare(option) for option in TOOLS.get(a.tool, ("", "", ()))[2]}
     mine, yours = details(a), details(b)
     return a.tool == b.tool and len(mine) == len(yours) and all(map(is_alike, mine, yours))
