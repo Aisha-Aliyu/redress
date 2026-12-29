@@ -179,7 +179,7 @@ test("a visitor talks to the model, and the receipt shows what it does", async (
   await send(page);
   assert.match(
     await page.locator("#talk .slip").last().innerText(),
-    /Open account\s+aaliyah okafor\s+found/,
+    /Open account\s+found\s+aaliyah okafor/,
   );
   assert.equal(await page.locator("#talk .say", { hasText: "pull-up-account" }).count(), 0);
   assert.deepEqual(problems, []);

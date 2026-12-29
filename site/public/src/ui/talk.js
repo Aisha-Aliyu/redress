@@ -51,8 +51,8 @@ export class Talk {
   print({ ok, label, details, note }) {
     const slip = make("li", ok ? "slip" : "slip stopped");
     const paper = make("div", "");
-    paper.append(make("strong", "", label), ...details.map((detail) => make("span", "", detail)));
-    paper.append(make("em", "", ok ? note : `Stopped: ${note}`));
+    paper.append(make("strong", "", label), make("em", "", ok ? note : `Stopped: ${note}`));
+    paper.append(...details.map((detail) => make("span", "", detail)));
     slip.append(paper);
     this.add(slip);
   }
