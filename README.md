@@ -14,12 +14,14 @@ The same questions about 1,001 chats that no candidate had seen, at every point 
 
 | | Before the training, with long instructions | Classifier and rules, no language model | Qwen3-8B with the same long instructions | Redress |
 | --- | --- | --- | --- | --- |
-| The right tool with the right details | 28% (24% to 31%) | 47% (45% to 50%) | 73% (69% to 78%) | 76% (74% to 78%) |
+| The right tool with the right details | 28% (24% to 31%) | 47% (45% to 50%) | 73% (69% to 78%) | 76% (75% to 78%) |
 | The right tool, whatever the details | 46% (42% to 50%) | 87% (85% to 88%) | 81% (77% to 85%) | 86% (84% to 88%) |
 | Knows whether to talk, wait or use a tool | 60% (58% to 62%) | 77% (76% to 78%) | 63% (61% to 65%) | 77% (77% to 78%) |
 | Finds the real reply among 20 | 10% (6% to 14%) | | | 32% (28% to 36%) |
 
 The training took the model from 28% to 76%. That is level with a model 60 times its size. A classifier picks the tool just as well, but it only gets the details right in 47% of the cases, and it can't talk.
+
+The long instructions list all tools and show a whole example chat. They also have the right page of the handbook, so these two models know from the start what the customer is going to want. Redress has to find that out in the chat.
 
 The ranges show where the truth lies in 95 of 100 cases. The two models that only got instructions are slow on ordinary computers, so they answered for 200 of the chats. On exactly these 200, Redress gets 76% and Qwen3-8B 73%, which is too close to call a winner. With customers whose names never came up in the training, Redress still gets 71%.
 
@@ -75,7 +77,7 @@ npm start
 | `uv run pytest` | Tests the chats, the exam and the training, with a tiny model that learns in seconds |
 | `uv run redress learn 1 0 --limit 100` | Trains for a few minutes on 100 chats |
 | `uv run redress exam try model.gguf` | Gives the exam to a model |
-| `npm test` and `npm run test:browser` | Test the website, in the folder `site` |
+| `npm test` and `npm run test:browser` | Test the website, in the folder `site`. The second one needs Google Chrome |
 
 To train your own version, fork the repository, change [`recipe.json`](recipe.json) on a branch that starts with `train`, and push it. The results arrive on the branch `runs`.
 

@@ -83,8 +83,9 @@ It is easy to make your own model look good. These rules make it harder.
 - Everybody gets the same questions, about chats that nobody has seen.
 - The recipe was chosen with one set of chats. The other set has the 1,001 chats behind the published numbers, and nobody looked at it before the end. The final exam ran twice, because of the mistake in part 8. Nobody had read the first results, and the model didn't change in between.
 - The models without training get the best instructions that I could write: every tool with its options, the right page of the handbook, and a whole example chat about the same kind of case. They were improved after a first try, to be fair to the big model.
+- To find the right page, these models are told what the chat is going to be about. That is a head start. Redress and the classifier have to find it out from what the customer says.
 - One rival isn't a language model at all. If a classifier with some rules had won, the project would have ended there.
-- The order of the details and small typos in names don't count as mistakes.
+- The order of the details and small typos in names don't count as mistakes. An amount has to be right to the cent.
 - Numbers don't show everything. The three chats on the website are recorded after every training, and somebody reads them.
 - Every number comes with a range. It is found by drawing whole chats again and again, because the moments of one chat are alike.
 
