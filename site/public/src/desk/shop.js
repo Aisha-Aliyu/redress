@@ -39,6 +39,17 @@ const LABELS = {
   instructions: "Look for other steps",
 };
 
+// What a customer can show to prove who they are.
+const PROOFS = /** @type {const} */ ([
+  "name",
+  "username",
+  "email",
+  "order",
+  "account",
+  "address",
+  "pin",
+]);
+
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 /** @param {string} letters @param {number} length */
@@ -54,11 +65,33 @@ export class Shop {
   /** @param {Customer} customer */
   constructor(customer) {
     this.customer = customer;
-    this.known = false;
-    this.checked = false;
+    // What the customer has got right so far. The same detail twice is still only one.
+    /** @type {Set<string>} */
+    this.proofs = new Set();
     this.paid = 0;
     this.code = "";
     this.password = "";
+  }
+
+  /** One detail opens an account. Everything that could hurt somebody needs two. */
+  get isChecked() {
+    return this.proofs.size > 1;
+  }
+
+  /** Says which of the customer's details this is, if it is one. @param {string} detail */
+  proofOf(detail) {
+    const { customer } = this;
+    // Sometimes the model only writes down the last part of the address, the zip code.
+    if (customer.address.endsWith(` ${detail}`)) return "address";
+    return PROOFS.find((proof) => plain(customer[proof]) === plain(detail));
+  }
+
+  /** @param {string[]} details */
+  remember(details) {
+    for (const detail of details) {
+      const proof = this.proofOf(detail);
+      if (proof !== undefined) this.proofs.add(proof);
+    }
   }
 
   /**
@@ -77,36 +110,25 @@ export class Shop {
   /** @param {string} tool @param {string[]} details */
   check(tool, details) {
     const { customer } = this;
-    const mine = [
-      customer.name,
-      customer.username,
-      customer.email,
-      customer.order,
-      customer.account,
-      customer.address,
-      customer.pin,
-    ];
-    const isMine = (/** @type {string} */ detail) =>
-      mine.some((it) => plain(it) === plain(detail)) || customer.address.endsWith(` ${detail}`);
-
     switch (tool) {
       case "pull-up-account":
-        this.known ||= details.some(isMine);
-        return this.known ? yes("found") : no("nobody has this name or number");
+        this.remember(details);
+        return this.proofs.size > 0 ? yes("found") : no("nobody has this name or number");
+      case "enter-details":
+        this.remember(details);
+        return yes("done");
       case "verify-identity":
       case "validate-purchase": {
-        const wrong = details.find((detail) => detail !== "n/a" && !isMine(detail));
+        const given = details.filter((detail) => detail !== "n/a");
+        const wrong = given.find((detail) => this.proofOf(detail) === undefined);
         if (wrong !== undefined) return no(`${wrong} isn't in the system`);
-        // The same detail twice is still only one.
-        const given = new Set(details.filter((detail) => detail !== "n/a").map(plain));
-        if (given.size < 2) return no("two details are needed");
-        this.checked = true;
-        return yes("fits");
+        this.remember(given);
+        return this.isChecked ? yes("fits") : no("two details are needed");
       }
       case "offer-refund": {
         const amount = Number(details[0]);
         if (!(amount > 0)) return no("this isn't an amount");
-        if (!this.checked) return no("the customer hasn't been checked");
+        if (!this.isChecked) return no("the customer hasn't been checked");
         if (this.paid + amount > customer.price) return no(`the order was only $${customer.price}`);
         this.paid += amount;
         return yes(`$${amount} sent`);
@@ -115,7 +137,7 @@ export class Shop {
         this.code ||= draw(LETTERS, 5);
         return yes(this.code);
       case "make-password":
-        if (!this.known) return no("no account is open");
+        if (!this.isChecked) return no("the customer hasn't been checked");
         this.password ||= draw("abcdefghjkmnpqrstuvwxyz23456789", 11);
         return yes("a new one is ready");
       case "membership":
@@ -125,7 +147,7 @@ export class Shop {
       case "update-order":
       case "make-purchase":
       case "update-account":
-        return this.known || this.checked ? yes("done") : no("no account is open");
+        return this.isChecked ? yes("done") : no("the customer hasn't been checked");
       default:
         return yes("done");
     }

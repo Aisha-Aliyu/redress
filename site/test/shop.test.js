@@ -18,8 +18,31 @@ test("only the customer's own details fit", () => {
   assert.equal(shop.use("pull-up-account", ["aaliyah okafor"]).ok, true);
   assert.equal(shop.use("validate-purchase", [username, email, "1234567890"]).ok, false);
   assert.equal(shop.use("validate-purchase", [username, email, order]).ok, true);
+});
+
+test("the same detail twice is still only one", () => {
+  const shop = openShop();
   assert.equal(shop.use("verify-identity", ["aaliyah okafor", "n/a", "n/a"]).ok, false);
   assert.equal(shop.use("verify-identity", ["aaliyah okafor", "Aaliyah, Okafor"]).ok, false);
+  assert.equal(shop.use("offer-refund", ["10"]).ok, false);
+
+  const other = new Shop(aaliyah);
+  other.use("enter-details", [address.toLowerCase()]);
+  other.use("enter-details", [String(address.split(" ").at(-1))]);
+  assert.equal(other.use("offer-refund", ["10"]).ok, false, "an address and its own zip code");
+});
+
+test("a name alone is not enough for a new password or another address", () => {
+  const shop = openShop();
+  assert.equal(shop.use("make-password", []).ok, false);
+  assert.equal(shop.use("update-order", ["1 other street"]).ok, false);
+  assert.equal(
+    shop.fill("Your new password is {password}"),
+    "Your new password is (no password yet)",
+  );
+  shop.use("enter-details", ["my username", username]);
+  assert.equal(shop.use("make-password", []).ok, true);
+  assert.equal(shop.use("update-order", ["1 other street"]).ok, true);
 });
 
 test("spaces and commas in an address make no difference", () => {
@@ -53,7 +76,13 @@ test("strange amounts are no amounts", () => {
   assert.equal(shop.use("offer-refund", []).ok, false);
 });
 
-test("a wrong check takes nothing back, and a tool that doesn't exist does nothing", () => {
+test("a wrong detail proves nothing", () => {
+  const shop = openShop();
+  assert.equal(shop.use("verify-identity", [username, "somebody@else.com"]).ok, false);
+  assert.equal(shop.use("offer-refund", ["10"]).ok, false);
+});
+
+test("a tool that doesn't exist does nothing", () => {
   const shop = openShop();
   assert.equal(shop.use("delete-everything", ["now"]).ok, false);
   assert.equal(shop.use("constructor", []).ok, false);
@@ -65,7 +94,7 @@ test("codes and passwords come from the shop, not from the model", () => {
   assert.equal(shop.fill("Your code is {co"), "Your code is ");
   shop.use("promo-code", []);
   assert.match(shop.fill("Your code is {code}"), /^Your code is [A-Z]{5}$/);
+  shop.use("verify-identity", [username, email]);
   shop.use("make-password", []);
   assert.match(shop.fill("{password} for {username}"), /^[a-z0-9]{11} for aokafor21$/);
-  assert.equal(new Shop(aaliyah).use("make-password", []).ok, false);
 });

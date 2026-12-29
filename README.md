@@ -51,7 +51,7 @@ Model:     > validate-purchase: aokafor21; aokafor21@email.com; 7284910035
            Thank you. What is your membership level?
 ```
 
-The model only suggests. On the website, [ordinary code](site/public/src/desk/shop.js) checks every tool call. Money only goes out after two of the customer's details fit, and never more than they paid. Codes and passwords come from the shop, because the model leaves a gap for them.
+The model only suggests. On the website, [ordinary code](site/public/src/desk/shop.js) checks every tool call. Money, a new password or a change to an order takes two of the customer's details that fit, and nobody gets back more than they paid. Codes and passwords come from the shop, because the model leaves a gap for them.
 
 [Decisions](docs/decisions.md) has the reasons behind all of this, and what each choice costs.
 
