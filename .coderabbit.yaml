@@ -1,0 +1,36 @@
+# https://docs.coderabbit.ai/reference/configuration
+reviews:
+  high_level_summary: false
+  poem: false
+  path_filters:
+    - "!uv.lock"
+    - "!site/package-lock.json"
+    - "!results/**"
+  path_instructions:
+    - path: "src/redress/{model,packed}.py"
+      instructions: >-
+        The text that a model reads has to be the same in the training, in the exam and in
+        site/public/src/desk/text.js. Flag any change on one side only.
+    - path: "src/redress/{exam,simple,prompt}.py"
+      instructions: >-
+        The exam has to be fair to all candidates. Flag anything that lets a candidate see the
+        answer, the test chats, or what the human does next.
+    - path: "src/redress/train.py"
+      instructions: >-
+        Ten computers run this code and their models get averaged. Flag anything that makes the
+        copies differ in shape, that trains on the customer's words, or that uses the dev or
+        test chats.
+    - path: "site/public/src/desk/**"
+      instructions: >-
+        Everything that the model or the visitor writes is untrusted. Flag any way to get money
+        out of the shop before two of the customer's details fit, or more than the customer paid.
+    - path: "site/public/src/{ui,main}**"
+      instructions: >-
+        Flag text that enters the page as HTML, and anything loaded from another host.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Flag a key that a job can see without needing it, and any way for a stranger's pull
+        request to reach one.
+    - path: "{tests,site/test}/**"
+      instructions: >-
+        Flag tests that would still pass if the behavior they name broke.
