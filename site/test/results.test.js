@@ -24,11 +24,24 @@ test("the threads are the ones from the training", async () => {
 });
 
 test("the recorded customers are the ones that a visitor can be", async () => {
-  const lines = JSON.parse(await readFile(new URL("../customers.json", import.meta.url), "utf8"));
+  const file = await readFile(new URL("../customers.json", import.meta.url), "utf8");
+  /** @type {Record<string, { lines: string[] }>} */
+  const recorded = JSON.parse(file);
   assert.deepEqual(
     CUSTOMERS.map(({ id, opening }) => [id, opening]),
-    Object.keys(lines).map((id) => [id, lines[id].lines[0]]),
+    Object.keys(recorded).map((id) => [id, recorded[id].lines[0]]),
   );
+  /** @type {Record<string, (keyof typeof CUSTOMERS[number])[]>} */
+  const told = {
+    jeans: ["name", "username", "email", "order", "level", "address"],
+    password: ["name", "username", "pin"],
+    parcel: ["name", "username", "email", "order", "address"],
+  };
+  for (const customer of CUSTOMERS) {
+    const said = recorded[customer.id].lines.join("\n");
+    for (const detail of told[customer.id])
+      assert.ok(said.includes(String(customer[detail])), `${customer.id}: ${detail}`);
+  }
 });
 
 test("the recorded chats are the ones that the models wrote", async () => {

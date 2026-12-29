@@ -15,7 +15,7 @@
     "check": "biome check --error-on-warnings && tsc",
     "format": "biome check --write",
     "test": "node --test test/*.test.js",
-    "test:browser": "node scripts/build.js && node --test test/browser/*.test.js"
+    "test:browser": "node scripts/build.js && node --test --test-timeout=180000 test/browser/*.test.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

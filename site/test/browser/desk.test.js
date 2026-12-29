@@ -20,25 +20,35 @@ after(async () => {
   server.close();
 });
 
+const BREAKS = "(the model breaks down)";
+
 /**
- * A model that follows a script, so the tests don't have to load the real one.
+ * A model that follows a script, so the tests don't have to load the real one. It remembers
+ * what it was asked last and what the page showed when it had written its answer. A test can
+ * close its gate to hold back an answer.
  * @param {(string | null)[]} script one line for each step, null to wait
  */
 const actor = (script) => `
   const script = ${JSON.stringify(script)};
+  globalThis.actor = { asked: "", gate: undefined, answers: 0, page: "" };
   export async function openModel(file, onProgress) {
     onProgress(72e6);
     onProgress(file.bytes);
     return {
-      async chances() {
+      async chances(prompt) {
+        actor.asked = prompt;
         const next = script[0] ?? null;
         if (next === null) { script.shift(); return { tool: 0, wait: 1 }; }
         return { tool: next.startsWith(">") ? 1 : 0, wait: 0 };
       },
       async write(prompt, { isReply, onText }) {
         const next = script.shift();
+        await actor.gate;
+        if (next === ${JSON.stringify(BREAKS)}) throw new Error("out of memory");
         const text = isReply ? next : next.slice(1);
         for (let k = 1; k <= text.length; k++) onText?.(text.slice(0, k));
+        actor.answers += 1;
+        actor.page = document.getElementById("talk").innerText;
         return text;
       },
     };
@@ -53,6 +63,7 @@ async function visit({ script, width = 1200, path = "/", moves = false } = {}) {
     viewport: { width, height: 900 },
     reducedMotion: moves ? "no-preference" : "reduce",
   });
+  page.setDefaultTimeout(15_000);
   /** @type {string[]} */
   const problems = [];
   page.on("pageerror", (error) => problems.push(error.message));
@@ -138,9 +149,9 @@ test("a zipper shows how much of the model is there", async () => {
     }),
   );
   await start(page);
-  const zip = page.getByRole("progressbar", { name: "Loading the model" });
-  await zip.waitFor();
-  assert.equal(await zip.getAttribute("aria-valuenow"), "25");
+  await page.getByRole("progressbar", { name: "Loading the model" }).waitFor();
+  // The zipper is there at once, but the first part of the file takes a moment.
+  await page.locator('#zip[aria-valuenow="25"]').waitFor();
   assert.equal(await page.locator("#loaded").innerText(), "25% of 145 MB");
   assert.ok((await page.locator("#talk .bone").count()) > 0);
   await page.getByText("I can't log in", { exact: true }).click();
@@ -218,30 +229,46 @@ test("words never become part of the page", async () => {
 });
 
 test("a model that breaks down says so, and the next chat works again", async () => {
-  const { page } = await visit({ script: [] });
-  await page.route("**/src/model.js", (route) =>
-    route.fulfill({
-      contentType: "text/javascript",
-      body: `export const openModel = async () => ({
-        chances: async () => { throw new Error("out of memory"); },
-      });`,
-    }),
-  );
+  const { page } = await visit({ script: [BREAKS, "What is your user name?", null] });
   await start(page);
   await send(page);
   assert.match(await page.locator("#talk .stopped").innerText(), /The model got stuck/);
   await page.getByText("I can't log in", { exact: true }).click();
   assert.equal(await page.locator("#talk .stopped").count(), 0);
+  await send(page);
+  assert.match(await page.locator("#talk .staff").last().innerText(), /What is your user name/);
+  await page.close();
+});
+
+test("a model without an answer says so, and doesn't get the same message again", async () => {
+  const { page } = await visit({ script: ["", "Which size do you need?", null] });
+  await start(page);
+  await send(page, "Hm");
+  assert.match(await page.locator("#talk .stopped").innerText(), /The model had no answer/);
+  await send(page, "I need other jeans");
+  assert.match(await page.locator("#talk .staff").last().innerText(), /Which size do you need/);
+  const asked = String(await page.evaluate("actor.asked"));
+  assert.ok(asked.includes("I need other jeans"));
+  assert.ok(!asked.includes("Hm"));
   await page.close();
 });
 
 test("another customer starts another chat, and a late answer stays out of it", async () => {
-  const { page } = await visit({ script: ["First answer", null] });
+  const { page } = await visit({ script: ["Late answer", "What is your user name?", null] });
   await start(page);
-  await send(page);
+  await page.getByRole("button", { name: "Send" }).waitFor();
+  await page.evaluate("void (actor.gate = new Promise((open) => { actor.open = open; }))");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.locator("#talk .waiting").waitFor();
   await page.getByText("I can't log in", { exact: true }).click();
+  await page.evaluate("actor.open()");
+  await page.waitForFunction("actor.answers === 1");
+  assert.doesNotMatch(String(await page.evaluate("actor.page")), /Late answer/);
   assert.equal(await page.locator("#talk .say p").innerText(), "Hello, how can I help you today?");
   assert.match(await page.getByLabel("Your message").inputValue(), /password/);
+  await send(page);
+  const said = await page.locator("#talk .staff p").allInnerTexts();
+  assert.deepEqual(said, ["Hello, how can I help you today?", "What is your user name?"]);
   await page.close();
 });
 

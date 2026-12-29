@@ -24,6 +24,12 @@ const STUCK = {
   details: [],
   note: "pick a customer above to start a new chat",
 };
+const SILENT = {
+  ok: false,
+  label: "The model had no answer",
+  details: [],
+  note: "please try other words",
+};
 
 /** @param {string} id */
 const find = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -143,6 +149,7 @@ async function send(text) {
       steps.push(step);
       stopWaiting = talk.wait();
     }
+    if (mine === chat && steps.length === 0) talk.print(SILENT);
   } catch (error) {
     console.error(error);
     if (mine === chat) talk.print(STUCK);
@@ -152,6 +159,8 @@ async function send(text) {
     bubble?.remove();
     if (mine === chat) {
       if (steps.length > 0) turns.push({ who: "staff", steps });
+      // Nobody has answered this message, and the model only knows chats where both sides talk.
+      else turns.pop();
       setBusy(false);
       words.focus({ preventScroll: true });
     }
