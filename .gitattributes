@@ -1,2 +1,6 @@
 * text=auto eol=lf
+*.woff2 binary
 uv.lock linguist-generated=true
+site/package-lock.json linguist-generated=true
+results/** linguist-generated=true
+site/public/threads.svg linguist-generated=true
