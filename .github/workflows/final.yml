@@ -23,6 +23,12 @@ jobs:
           persist-credentials: false
       - id: final
         run: jq --raw-output '"run=\(.run)", "version=\(.version)"' final.json >> "$GITHUB_OUTPUT"
+      # Goes along with the results, so publish.yml can see which model they are from.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-final
+          path: final.json
+          retention-days: 30
     outputs:
       run: ${{ steps.final.outputs.run }}
       version: ${{ steps.final.outputs.version }}
@@ -72,13 +78,25 @@ jobs:
           path: packed
       - name: Add the files of the model to a release
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.final.outputs.version }}
         run: |
           mv packed/q8_0.gguf redress-q8-0.gguf
           mv packed/q4_k_m.gguf redress-q4-k-m.gguf
           sha256sum redress-*.gguf > sha256.txt
-          # When the exam is given again, the model is still the same.
-          gh release view "model-$VERSION" --repo "$GITHUB_REPOSITORY" && exit
-          gh release create "model-$VERSION" redress-*.gguf sha256.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+          case $(gh release view "model-$VERSION" --json isDraft --jq .isDraft || echo missing) in
+            false)
+              # When the exam is given again, it has to be the same model.
+              gh release download "model-$VERSION" --pattern sha256.txt --dir old
+              cmp sha256.txt old/sha256.txt && exit
+              echo "::error::There is another model with version $VERSION. Please raise the version in final.json."
+              exit 1
+              ;;
+            true)
+              # The upload was cut off the last time.
+              gh release delete "model-$VERSION" --yes
+              ;;
+          esac
+          gh release create "model-$VERSION" redress-*.gguf sha256.txt --target "$GITHUB_SHA" --prerelease \
             --title "The model, version $VERSION" --notes "The trained model for llama.cpp, in two sizes. The same files are on Hugging Face."

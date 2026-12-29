@@ -2,14 +2,8 @@ name: Rivals
 
 # The same exam for a classifier, for the small model before the training, and for a
 # much bigger model. Both models get the best instructions that I could write.
-on:
-  push:
-    branches: ["train**"]
-    paths:
-      - .github/workflows/rivals.yml
-      - src/redress/exam.py
-      - src/redress/prompt.py
-      - src/redress/prompt.txt
+# It takes ten computers and a few hours, so it only starts with the button under "Actions".
+on: workflow_dispatch
 
 concurrency: rivals
 
@@ -102,7 +96,9 @@ jobs:
       - run: pipx install uv==0.13.17
       - run: uv sync --locked --no-default-groups
       - run: uv run --no-sync redress report --out new
+      # When one rival didn't finish, the report says so, but the others still get their grades.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!cancelled()"
         with:
           name: result-rivals
           path: new
