@@ -27,7 +27,8 @@ export function sew(cloth) {
   const [needle, fabric, outer, inner] = cloth.querySelectorAll("path");
   new ResizeObserver(() => {
     const { offsetWidth: width, offsetHeight: height } = pocket;
-    const drop = Number.parseFloat(getComputedStyle(pocket).getPropertyValue("--drop")) * 16;
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const drop = Number.parseFloat(getComputedStyle(pocket).getPropertyValue("--drop")) * rem;
     const half = width / 2;
     /** @param {number} gap @param {number} top @returns {Point[]} */
     const shape = (gap, top) => {
